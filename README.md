@@ -177,7 +177,7 @@ To run all the package checks, including building the vignette:
 
 ```bash
 R CMD build .
-R CMD check --no-manual sfreemap_1.2.tar.gz
+R CMD check --no-manual sfreemap_1.3.tar.gz
 ```
 
 ## Changelog

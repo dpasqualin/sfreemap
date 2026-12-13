@@ -4,7 +4,7 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [1.3] - 2026-12-13
 
 **If you used `type = "dna"`, or trees with polytomies, please run your analyses again.** The results of
 previous versions were wrong. The same goes for analyses that use a matrix `Q` whose states are not in
@@ -104,7 +104,7 @@ the first item under [Fixed](#fixed).
 
 - Instructions to install the package from CRAN, where it is not available. ([#26])
 
-[Unreleased]: https://github.com/dpasqualin/sfreemap/compare/v1.2...master
+[1.3]: https://github.com/dpasqualin/sfreemap/compare/v1.2...v1.3
 [1.2]: https://github.com/dpasqualin/sfreemap/releases/tag/v1.2
 [#1]: https://github.com/dpasqualin/sfreemap/issues/1
 [#21]: https://github.com/dpasqualin/sfreemap/issues/21
