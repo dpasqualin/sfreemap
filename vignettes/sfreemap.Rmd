@@ -44,7 +44,7 @@ tool.
 
 # Installing *sfreemap*
 
-*sfreemap* needs R 4.1 or newer and a compiler toolchain. The README explains how
+*sfreemap* needs R 4.2 or newer and a compiler toolchain. The README explains how
 to set these up on each operating system.
 
 To install the package from github:
