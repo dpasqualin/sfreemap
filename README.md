@@ -120,6 +120,20 @@ maps <- sfreemap(trees, states)
 
 For nucleotide data, see `type = "dna"` in `?sfreemap`.
 
+### Setting the root probabilities
+
+By default all states have the same probability at the root of the tree. Use `prior` to change that:
+
+```r
+# The root is more likely to be colonial
+sfreemap(trees, states, prior = c(colonial = 0.9, solitary = 0.1))
+
+# The root is solitary
+sfreemap(trees, states, prior = c(colonial = 0, solitary = 1))
+```
+
+The prior does not affect the estimation of the rate matrix. See `?sfreemap` for details.
+
 ## Documentation
 
 The reference manual describes all the available functions:
