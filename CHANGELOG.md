@@ -4,6 +4,23 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Changed
+
+- Newer versions of some dependencies are required, because older ones can't be installed in R 4.6:
+  `Rcpp` 1.1.1-1.1, `ape` 5.7, `phytools` 2.3-0 and `ggplot2` 3.4.3. To run the tests and build the
+  vignette, `testthat` 3.3.0 and `knitr` 1.50. The new minimum version of `phytools` also makes
+  `map_posterior_distribution` about 2.5 times faster than the versions before it.
+
+### Removed
+
+- `reshape2` and `seqinr` are no longer dependencies.
+
+### Fixed
+
+- `pruning` with `reroot` returned an unrooted tree, which `sfreemap` doesn't accept.
+
 ## [1.3] - 2026-12-13
 
 **If you used `type = "dna"`, or trees with polytomies, please run your analyses again.** The results of
@@ -104,6 +121,7 @@ the first item under [Fixed](#fixed).
 
 - Instructions to install the package from CRAN, where it is not available. ([#26])
 
+[Unreleased]: https://github.com/dpasqualin/sfreemap/compare/v1.3...master
 [1.3]: https://github.com/dpasqualin/sfreemap/compare/v1.2...v1.3
 [1.2]: https://github.com/dpasqualin/sfreemap/releases/tag/v1.2
 [#1]: https://github.com/dpasqualin/sfreemap/issues/1

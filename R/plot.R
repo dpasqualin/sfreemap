@@ -37,12 +37,14 @@ plot_distribution_chart <- function(map, nodes=NULL, trees=NULL, states=NULL, co
 	# first divide the dataset
 	ticks <- get_ticks(map, type, number_of_ticks)
 
-	to_plot <- data.frame(x=ticks, alpha=rep(FALSE, length(ticks)))
+	# probability of each tick by state, and ticks inside the HPD of any state
+	prob <- list()
+	inside_hpd <- rep(FALSE, length(ticks))
 	for (state in states) {
 		data <- get_state_data(nodes, state, conf_level, ticks)
 
-		to_plot[[as.character(state)]] <- data$final_prob
-		to_plot$alpha[data$final_idx] <- TRUE
+		prob[[as.character(state)]] <- data$final_prob
+		inside_hpd[data$final_idx] <- TRUE
 	}
 
 	# branch posterior probability
@@ -53,12 +55,13 @@ plot_distribution_chart <- function(map, nodes=NULL, trees=NULL, states=NULL, co
 	title <- "Posterior Distribution of Branch Lengths"
 	subtitle <- paste("Branch posterior probability: ", bpp, "%", sep="")
 	ylabel <- "Probability"
+	x <- ticks
     # label angle
     angle <- 0
 	if (type == 'emr') {
 		xlabel <- "Dwelling time (% of branch length)"
 		# shift bars do it fits within intervals
-        to_plot$x <- to_plot$x + 2.5
+        x <- x + 2.5
 	} else if (type == 'lmt') {
 		angle <- 90
 		xlabel <- "Expected number of state transitions"
@@ -67,14 +70,20 @@ plot_distribution_chart <- function(map, nodes=NULL, trees=NULL, states=NULL, co
         xlabel <- "Mutation rate"
     }
 
-	melted <- melt(to_plot, id=c('x', 'alpha'))
+	# one row for each tick of each state
+	to_plot <- data.frame(
+		x=rep(x, times=length(prob))
+		, alpha=rep(inside_hpd, times=length(prob))
+		, variable=factor(rep(names(prob), each=length(ticks)), levels=names(prob))
+		, value=unlist(prob, use.names=FALSE)
+	)
 
 	# format x labels, limiting the number of digits
 	fmt <- function(){
 	  function(x) format(x, digits=5)
 	}
 
-	p <- ggplot(melted, aes(x=.data$x, y=.data$value, fill=.data$variable)) +
+	p <- ggplot(to_plot, aes(x=.data$x, y=.data$value, fill=.data$variable)) +
 			# define the alpha for bars inside and outside HPD
 	 		scale_alpha_ordinal(range=c(0.3, 0.6), guide="none") +
 			# x+2.5 ensures that the beginning of the bar will be at the

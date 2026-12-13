@@ -62,7 +62,7 @@ This also installs the R packages that `sfreemap` depends on.
 You need `git`. First install the dependencies from the R console:
 
 ```r
-install.packages(c("Rcpp", "RcppArmadillo", "ape", "phytools", "reshape2", "ggplot2", "seqinr"))
+install.packages(c("Rcpp", "RcppArmadillo", "ape", "phytools", "ggplot2"))
 ```
 
 Then clone the repository and install the package from a terminal:

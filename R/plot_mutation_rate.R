@@ -17,11 +17,13 @@ plot_mutation_rate <- function(tree, combination=3) {
         groups[[i]] <- group
     }
     groups <- sapply(groups, cbind)
-    colnames(groups) <- 1:combination
 
-    to_plot <- data.frame(melt(groups))
-    colnames(to_plot) <- c('n', 'color', 'value')
-    to_plot$color <- as.character(to_plot$color)
+    # one row for each value of each group
+    to_plot <- data.frame(
+        n=rep(seq_len(nrow(groups)), times=combination)
+        , color=rep(as.character(1:combination), each=nrow(groups))
+        , value=c(groups)
+    )
 
     p <- ggplot(to_plot, aes(x=.data$value, fill=.data$color)) +
             geom_density(position='stack', na.rm=TRUE)

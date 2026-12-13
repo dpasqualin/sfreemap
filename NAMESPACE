@@ -42,11 +42,6 @@ importFrom(phytools, matchNodes, to.matrix, countSimmap, pbtree, sim.history
                    , make.simmap, describe.simmap, plotSimmap, nodeHeights)
 importFrom(parallel, mclapply, detectCores, makeCluster, parApply, stopCluster)
 
-importFrom(reshape2, melt)
-
 importFrom(ggplot2, ggplot, scale_alpha_ordinal, scale_fill_discrete, aes
                   , geom_bar, ggtitle, theme, element_text, xlab, ylab
                   , scale_x_continuous, .data, geom_density)
-
-importFrom(seqinr, read.fasta)
-

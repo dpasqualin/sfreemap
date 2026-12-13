@@ -60,13 +60,20 @@ read_tips <- function(file, character=1, sep="\t") {
 }
 
 # return t1 only with tips that are in t2 too
-# optionally reroot at node 'reroot'
+# optionally reroot t1, using the tip 'reroot' as the outgroup
 pruning <- function(t1, t2, reroot=NULL) {
     tips_to_remove <- t1$tip.label[!t1$tip.label %in% t2$tip.label]
     t <- drop.tip(t1, tips_to_remove)
     if (!is.null(reroot)) {
         if (reroot %in% t$tip.label) {
             t <- root(t, reroot)
+            # the new root usually has three branches, which ape takes as an
+            # unrooted tree unless there is a root edge. Using resolve.root=TRUE
+            # instead would add a branch of length zero, for which there are no
+            # dwelling time percentages or mutation rates.
+            if (!is.rooted(t)) {
+                t$root.edge <- 0
+            }
         } else {
             msg <- paste('trying to root tree but tip', reroot, 'doesn\'t exist')
             stop(msg)
@@ -160,17 +167,6 @@ freq_to_prob <- function(x) {
         stop("dim(x) cannot be greater than 3")
     }
     return (result)
-}
-
-read_fasta <- function(file, ensure_dna=FALSE) {
-    nucleo_data <- read.fasta(file)
-    nucleo_data <- sapply(nucleo_data, cbind)
-    if (ensure_dna) {
-        # converts RNA to DNA
-        nucleo_data[nucleo_data == 'u'] <- 't'
-    }
-    rownames(nucleo_data) <- paste('t', 1:nrow(nucleo_data), sep='')
-    return (t(nucleo_data))
 }
 
 ## based on function to rescale simmap style trees

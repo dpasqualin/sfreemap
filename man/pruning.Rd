@@ -7,11 +7,14 @@ pruning(t1, t2, reroot=NULL)
 \arguments{
     \item{t1}{The tree to be prunned (\code{phylo} object.}
     \item{t2}{The base tree (\code{phylo} object.)}
-    \item{reroot}{Optional. The node that should represent the new root of
-    \code{t2}}
+    \item{reroot}{Optional. The label of the tip to use as the outgroup when
+    rerooting \code{t1}.}
 }
 \description{
 Returns t1 with only the tips that are in t2 too. Optionally reroot t1.
+
+The new root usually has three branches. The returned tree has a \code{root.edge} of length
+zero in this case, so it is still a rooted tree and can be used with \code{\link{sfreemap}}.
 }
 \value{
 A \code{phylo} object representing the prunned tree.

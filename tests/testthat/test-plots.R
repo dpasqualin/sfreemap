@@ -13,8 +13,9 @@ map_corals <- function(n) {
 
 test_that ('plot_distribution_chart draws all types without warnings', {
 
-    # deprecation warnings are shown once per session by default
-    old <- options(lifecycle_verbosity='warning')
+    # fail if a deprecated function or argument is used. Deprecation warnings
+    # are not enough, testthat doesn't count them in expect_warning(x, NA)
+    old <- options(lifecycle_verbosity='error')
     on.exit(options(old))
 
     sm <- map_corals(5)
@@ -38,6 +39,9 @@ test_that ('plot.correlation draws without warnings', {
 })
 
 test_that ('plot_mutation_rate separates the trees in groups', {
+
+    old <- options(lifecycle_verbosity='error')
+    on.exit(options(old))
 
     sm <- map_corals(6)
     res <- with_null_device(sfreemap:::plot_mutation_rate(sm, combination=3))
