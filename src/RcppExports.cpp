@@ -6,63 +6,61 @@
 
 using namespace Rcpp;
 
+#ifdef RCPP_USE_GLOBAL_ROSTREAM
+Rcpp::Rostream<true>&  Rcpp::Rcout = Rcpp::Rcpp_cout_get();
+Rcpp::Rostream<false>& Rcpp::Rcerr = Rcpp::Rcpp_cerr_get();
+#endif
+
 // transition_probabilities
-arma::cube transition_probabilities(List Q_eigen, arma::vec edges, int omp);
-RcppExport SEXP sfreemap_transition_probabilities(SEXP Q_eigenSEXP, SEXP edgesSEXP, SEXP ompSEXP) {
+arma::cube transition_probabilities(arma::mat Q, arma::vec edges, int omp);
+RcppExport SEXP _sfreemap_transition_probabilities(SEXP QSEXP, SEXP edgesSEXP, SEXP ompSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< List >::type Q_eigen(Q_eigenSEXP);
+    Rcpp::traits::input_parameter< arma::mat >::type Q(QSEXP);
     Rcpp::traits::input_parameter< arma::vec >::type edges(edgesSEXP);
     Rcpp::traits::input_parameter< int >::type omp(ompSEXP);
-    rcpp_result_gen = Rcpp::wrap(transition_probabilities(Q_eigen, edges, omp));
+    rcpp_result_gen = Rcpp::wrap(transition_probabilities(Q, edges, omp));
     return rcpp_result_gen;
 END_RCPP
 }
-// func_H
-arma::cube func_H(arma::mat multiplier, List Q_eigen, List tree, List tree_extra, int omp);
-RcppExport SEXP sfreemap_func_H(SEXP multiplierSEXP, SEXP Q_eigenSEXP, SEXP treeSEXP, SEXP tree_extraSEXP, SEXP ompSEXP) {
+// posterior_moments
+arma::cube posterior_moments(arma::mat Q, List tree, List fl, int omp);
+RcppExport SEXP _sfreemap_posterior_moments(SEXP QSEXP, SEXP treeSEXP, SEXP flSEXP, SEXP ompSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< arma::mat >::type multiplier(multiplierSEXP);
-    Rcpp::traits::input_parameter< List >::type Q_eigen(Q_eigenSEXP);
+    Rcpp::traits::input_parameter< arma::mat >::type Q(QSEXP);
     Rcpp::traits::input_parameter< List >::type tree(treeSEXP);
-    Rcpp::traits::input_parameter< List >::type tree_extra(tree_extraSEXP);
+    Rcpp::traits::input_parameter< List >::type fl(flSEXP);
     Rcpp::traits::input_parameter< int >::type omp(ompSEXP);
-    rcpp_result_gen = Rcpp::wrap(func_H(multiplier, Q_eigen, tree, tree_extra, omp));
-    return rcpp_result_gen;
-END_RCPP
-}
-// posterior_restricted_moment
-arma::vec posterior_restricted_moment(NumericVector m, List tree, List tree_extra, List map, int omp);
-RcppExport SEXP sfreemap_posterior_restricted_moment(SEXP mSEXP, SEXP treeSEXP, SEXP tree_extraSEXP, SEXP mapSEXP, SEXP ompSEXP) {
-BEGIN_RCPP
-    Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< NumericVector >::type m(mSEXP);
-    Rcpp::traits::input_parameter< List >::type tree(treeSEXP);
-    Rcpp::traits::input_parameter< List >::type tree_extra(tree_extraSEXP);
-    Rcpp::traits::input_parameter< List >::type map(mapSEXP);
-    Rcpp::traits::input_parameter< int >::type omp(ompSEXP);
-    rcpp_result_gen = Rcpp::wrap(posterior_restricted_moment(m, tree, tree_extra, map, omp));
+    rcpp_result_gen = Rcpp::wrap(posterior_moments(Q, tree, fl, omp));
     return rcpp_result_gen;
 END_RCPP
 }
 // fractional_likelihoods
-List fractional_likelihoods(List tree, List tree_extra, arma::mat q, List q_eigen, arma::rowvec prior, NumericVector trans_prob, double tol);
-RcppExport SEXP sfreemap_fractional_likelihoods(SEXP treeSEXP, SEXP tree_extraSEXP, SEXP qSEXP, SEXP q_eigenSEXP, SEXP priorSEXP, SEXP trans_probSEXP, SEXP tolSEXP) {
+List fractional_likelihoods(List tree, List tree_extra, arma::rowvec prior, NumericVector trans_prob);
+RcppExport SEXP _sfreemap_fractional_likelihoods(SEXP treeSEXP, SEXP tree_extraSEXP, SEXP priorSEXP, SEXP trans_probSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< List >::type tree(treeSEXP);
     Rcpp::traits::input_parameter< List >::type tree_extra(tree_extraSEXP);
-    Rcpp::traits::input_parameter< arma::mat >::type q(qSEXP);
-    Rcpp::traits::input_parameter< List >::type q_eigen(q_eigenSEXP);
     Rcpp::traits::input_parameter< arma::rowvec >::type prior(priorSEXP);
     Rcpp::traits::input_parameter< NumericVector >::type trans_prob(trans_probSEXP);
-    Rcpp::traits::input_parameter< double >::type tol(tolSEXP);
-    rcpp_result_gen = Rcpp::wrap(fractional_likelihoods(tree, tree_extra, q, q_eigen, prior, trans_prob, tol));
+    rcpp_result_gen = Rcpp::wrap(fractional_likelihoods(tree, tree_extra, prior, trans_prob));
     return rcpp_result_gen;
 END_RCPP
+}
+
+static const R_CallMethodDef CallEntries[] = {
+    {"_sfreemap_transition_probabilities", (DL_FUNC) &_sfreemap_transition_probabilities, 3},
+    {"_sfreemap_posterior_moments", (DL_FUNC) &_sfreemap_posterior_moments, 4},
+    {"_sfreemap_fractional_likelihoods", (DL_FUNC) &_sfreemap_fractional_likelihoods, 4},
+    {NULL, NULL, 0}
+};
+
+RcppExport void R_init_sfreemap(DllInfo *dll) {
+    R_registerRoutines(dll, NULL, CallEntries, NULL, NULL);
+    R_useDynamicSymbols(dll, FALSE);
 }

@@ -127,8 +127,8 @@ reorder.sfreemap <- function(x, ...) {
         tree$edge <- tree$edge[index,]
         tree$edge.length <- tree$edge.length[index]
         if (!is.null(tree$mapped.edge)) {
-            tree$mapped.edge <- tree$mapped.edge[index,]
-            tree$mapped.edge.lmt <- tree$mapped.edge.lmt[index,]
+            tree$mapped.edge <- tree$mapped.edge[index,,drop=FALSE]
+            tree$mapped.edge.lmt <- tree$mapped.edge.lmt[index,,drop=FALSE]
         }
         attr(tree, "order") <- order
         return (tree)

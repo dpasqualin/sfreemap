@@ -287,66 +287,35 @@ sfreemap <- function(tree, tip_states, Q=NULL, type="standard", model="SYM", met
     tree[['prior']] <- prior
     tree[['logL']] <- logL
 
-    # Step 1
-    # Compute Eigen values and Eigen vectors for the transition rate matrix
-    # Q, assuming Q is symmetrical
-    Q_eigen <- eigen(Q, TRUE, only.values = FALSE, symmetric = TRUE)
-    # The inverse of Q_eigen vectors
-    Q_eigen[['vectors_inv']] <- solve(Q_eigen$vectors)
+    # Compute P(t), the transition probabilities, for each edge length t of the tree
+    tp <- transition_probabilities(Q, tree$edge.length, omp)
 
-    MAP <- list()
-    # Step 2
-    # Compute P(tp), the transistion probability, for each edge length t of T
-    MAP[['tp']] <- transition_probabilities(Q_eigen, tree$edge.length, omp)
+    # Compute the likelihood of the data above and below each node
+    fl <- fractional_likelihoods(tree, tree_extra, prior, tp)
 
-    # Step 4 and 5
-    MAP[['fl']] <- fractional_likelihoods(tree, tree_extra, Q, Q_eigen
-                                          , prior, MAP$tp, tol)
+    # Compute the expected values, an array of [state, state, edge]
+    moments <- posterior_moments(Q, tree, fl, omp)
 
-    # FIXME: for some unknown reason if I remove this line I get a 'out of
-    # bounds' error in posterior_restricted_moment(). This line doesn't need to
-    # exist
-    MAP[['h']] <- list()
+    # Build dwelling times and number of transitions
+    states <- rownames(Q)
+    dwelling_times <- transitions <- tname <- NULL
 
-    # Build dwelling times
-    tree[['mapped.edge']] <- tree[['mapped.edge.lmt']] <- tname <- NULL
-    states <- rownames(QL)
-    n_states <- tree_extra$n_states
-    multiplier <- matrix(0, nrow=n_states, ncol=n_states)
+    for (i in 1:nrow(Q)) {
+        dwelling_times <- cbind(dwelling_times, rewards[i] * moments[i,i,])
 
-    for (i in 1:n_states) {
-        for (j in 1:n_states) {
-
-            if (i == j) {
-                value <- rewards[i] # dwelling times
-            } else {
-                value <- QL[i,j] * Q[i,j] # number of transitions
-            }
-
-            if (value == 0) {
+        for (j in 1:nrow(Q)) {
+            rate <- QL[i,j] * Q[i,j]
+            # skip transitions that are not possible or not of interest
+            if (i == j || rate == 0) {
                 next
             }
-            multiplier[i,j] <- value
-
-            # Step 3
-            h <- func_H(multiplier, Q_eigen, tree, tree_extra, omp)
-            prm <- posterior_restricted_moment(h, tree, tree_extra, MAP, omp)
-            ev <- expected_value(tree, Q, MAP, prm)
-
-            if (i == j) {
-                # dwelling times
-                tree[['mapped.edge']] <- cbind(tree[['mapped.edge']], ev)
-            } else {
-                # number of transitions
-                state_from <- states[i]
-                state_to <- states[j]
-                tname <- c(tname, paste(state_from, state_to, sep=','))
-                tree[['mapped.edge.lmt']] <- cbind(tree[['mapped.edge.lmt']], ev)
-            }
-
-            multiplier[i,j] <- 0
+            transitions <- cbind(transitions, rate * moments[i,j,])
+            tname <- c(tname, paste(states[i], states[j], sep=','))
         }
     }
+    tree[['mapped.edge']] <- dwelling_times
+    tree[['mapped.edge.lmt']] <- transitions
+
     bname <- paste(tree$edge[,1], ",", tree$edge[,2], sep="")
     colnames(tree[['mapped.edge']]) <- names(rewards)
     colnames(tree[['mapped.edge.lmt']]) <- tname
@@ -354,17 +323,4 @@ sfreemap <- function(tree, tip_states, Q=NULL, type="standard", model="SYM", met
 
     # Return the tree in the original order
     return (reorder(tree, order='cladewise'))
-}
-
-# The final answer!
-expected_value <- function(tree, Q, map, prm) {
-
-    likelihood <- map[['fl']][['L']]
-
-    ret <- prm / likelihood
-
-    # the rownames of the mapped objects
-    names(ret) <- paste(tree$edge[,1], ",", tree$edge[,2], sep="")
-
-    return(ret)
 }

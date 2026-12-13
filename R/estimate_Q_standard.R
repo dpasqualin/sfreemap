@@ -255,9 +255,7 @@ apeAce <- function(tree,x,model,omp,fixedQ=NULL,...){
             diag(Q)<--rowSums(Q)
         } else Q<-fixedQ
 
-        Q_eigen <- eigen(Q, only.values = FALSE)
-        Q_eigen[['vectors_inv']] <- solve(Q_eigen$vectors)
-        tb <- transition_probabilities(Q_eigen, phy$edge.length, omp)
+        tb <- transition_probabilities(Q, phy$edge.length, omp)
 
         for(i in seq(from=1,by=2,length.out=nb.node)){
             j<-i+1L
