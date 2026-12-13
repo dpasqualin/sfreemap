@@ -8,7 +8,9 @@ sfreemap(tree, tip_states, Q=NULL, type="standard", model="SYM"
 }
 \arguments{
 	\item{tree}{a phylogenetic tree as an object of class \code{"phylo"},
-	or a list of trees as an object of class \code{"multiPhylo"}.}
+	or a list of trees as an object of class \code{"multiPhylo"}. Trees must be rooted, and nodes can
+	have any number of children. When more than two branches start at the root, use
+	\code{tree$root.edge <- 0} to tell that the tree is rooted.}
 
 	\item{tip_states}{Two formats are accepted:
 		\itemize{
@@ -20,12 +22,16 @@ sfreemap(tree, tip_states, Q=NULL, type="standard", model="SYM"
 	}
 
 	\item{Q}{
-		The transition rate matrix. Can be given as a matrix with state names on dimensons or estimated by the
+		The transition rate matrix. Can be given as a matrix with state names on dimensons, in any order, or estimated by the
 		program. Options for estimation depend on argumentos \code{method}, \code{model} and \code{type}.
+		Without names, the states should be in sorted order or, when \code{type="dna"}, in the order a, c, g, t and -.
     }
 
     \item{type}{
         The type of the \code{tip_states} being analysed. It can be "standard", usually used for morphological characters, or "dna", for nucleotideos. Default to "standard".
+
+        For "dna", the states are a, c, g, t and - (gap). The other IUPAC codes, such as n and r, and ? are
+        accepted for ambiguous tips.
     }
 
     \item{model}{
@@ -39,6 +45,11 @@ sfreemap(tree, tip_states, Q=NULL, type="standard", model="SYM"
     }
 
     When \code{type="dna"} the available methods are JC, F81, K80, HKY, TrNe, TrN, TPM1, K81, TPM1u, TPM2, TPM2u, TPM3, TPM3u, TIM1e, TIM1, TIM2e, TIM2, TIM3e, TIM3, TVMe, TVM, SYM and GTR.
+    All of them have an additional rate for gaps. The rates are estimated for each character with the branch
+    lengths of \code{tree}, which are not changed. A single character has little information, so be careful
+    with the results of models with many parameters. There is a warning when the states at the tips are not
+    enough to estimate how fast the character evolves, which is common in the models that also estimate the base
+    frequencies (F81, HKY, TrN, TPM1u, TPM2u, TPM3u, TIM1, TIM2, TIM3, TVM and GTR).
 
     }
 
@@ -67,7 +78,7 @@ a fixed value of the transition matrix, Q, instead of by sampling Q from its pos
 			solving \code{pi*Q=0};
 			\item A numeric vector with one value for each state, preferably named after the states, as in
 			\code{c(a=0.9, b=0.1)}. Use 1 for one state and 0 for the others to fix the state of the root.
-			Values are divided by their sum. Without names, they should follow the sorted order of the states;
+			Values are divided by their sum. Without names, they should follow the same order as \code{Q};
 			\item A list with any of the above, to use a different prior for each tree, \code{Q} matrix or
 			character. With a single one of these, the result has one mapped tree for each prior.
 		}
@@ -122,7 +133,9 @@ a fixed value of the transition matrix, Q, instead of by sampling Q from its pos
 
 		\item{Q}{the given or estimated value of Q;}
 
-		\item{logL}{The likelihood of calculated for the given or sampled Q;}
+		\item{logL}{The log-likelihood of the given or estimated Q. It is the sum over the states at the root,
+		without the \code{prior}, except when Q is estimated for \code{type="dna"}, where they are weighted by the
+		base frequencies;}
 
         \item{prior}{The prior given or calculated for the root node;}
 }

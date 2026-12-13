@@ -18,7 +18,7 @@ test_that ('works for phylo, standard, empirical, Q given', {
 
     expect_true(inherits(sm1, "phylo"))
     expect_true(inherits(sm2, "phylo"))
-    expect_equal(sm1, sm2)
+    expect_same_maps(sm1, sm2)
 })
 
 test_that ('works for phylo, standard, mcmc', {
@@ -59,10 +59,15 @@ test_that ('works for phylo, dna, multiple taxa, Q given', {
 
     sm1 <- sfreemap(sfreemap.primates.trees[[1]], sfreemap.primates.dna.tips[,1:10], type="dna")
     Q <- lapply(sm1, function(x) x$Q)
-    sm2 <- sfreemap(sfreemap.primates.trees[[1]], sfreemap.primates.dna.tips[,1:10], Q=Q, type="dna")
+    prior <- lapply(sm1, function(x) x$prior)
+    sm2 <- sfreemap(sfreemap.primates.trees[[1]], sfreemap.primates.dna.tips[,1:10], Q=Q, prior=prior, type="dna")
 
     expect_true(inherits(sm1, "multiPhylo"))
     expect_true(inherits(sm2, "multiPhylo"))
 
-    expect_equal(sm1, sm2)
+    # logL is different because it only uses the prior when Q is estimated
+    for (i in 1:10) {
+        sm1[[i]]$logL <- sm2[[i]]$logL <- NULL
+    }
+    expect_same_maps(sm1, sm2)
 })

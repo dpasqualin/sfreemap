@@ -116,6 +116,11 @@ t$mapped.edge.lmt['82,83',]
 Use *type=dna* when working with nucleotides. The datasets *sfreemap.primates.trees* and
 *sfreemap.primates.dna.tips* can be used as example.
 
+The states are *a*, *c*, *g*, *t* and *-*, for gaps. The branch lengths of the tree are not changed. The
+rates are estimated separately for each character and, as a single character doesn't have much
+information, models with fewer parameters, such as *model="JC"*, are usually a better choice. There is a
+warning when the rates of a character can't be estimated.
+
 Again, we will run the program with only the first ten trees. The tips dataset
 has several characters, and again we are going to use just the first ten. What the
 program will do in this case is to run each tree against each character, in the order
@@ -123,7 +128,7 @@ they appear in their respective objects. The result will be ten mapped trees.
 Same logic would apply for standard type.
 
 ```{r}
-sfreemap(sfreemap.primates.trees[1:10], sfreemap.primates.dna.tips[,1:10], parallel=FALSE)
+sfreemap(sfreemap.primates.trees[1:10], sfreemap.primates.dna.tips[,1:10], type="dna", parallel=FALSE)
 ```
 
 It is also possible to run the program passing a single tree as parameter and multiple characters.
@@ -131,13 +136,13 @@ In this case we'll have ten trees as result, each one with a mapping that corres
 a character.
 
 ```{r}
-sfreemap(sfreemap.primates.trees[[1]], sfreemap.primates.dna.tips[,1:10], parallel=FALSE)
+sfreemap(sfreemap.primates.trees[[1]], sfreemap.primates.dna.tips[,1:10], type="dna", parallel=FALSE)
 ```
 
 Of course, the user can also map a single character into multiple trees, like following:
 
 ```{r}
-res <- sfreemap(sfreemap.primates.trees[1:10], sfreemap.primates.dna.tips[,1], parallel=FALSE)
+res <- sfreemap(sfreemap.primates.trees[1:10], sfreemap.primates.dna.tips[,1], type="dna", parallel=FALSE)
 ```
 
 When using a single tree one can compute the mean value across trees for

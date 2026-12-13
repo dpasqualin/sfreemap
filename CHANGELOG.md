@@ -4,6 +4,46 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.3] - 2026-12-13
+
+**If you used `type = "dna"`, or trees with polytomies, please run your analyses again.** The results of
+previous versions were wrong. The same goes for analyses that use a matrix `Q` whose states are not in
+alphabetical order. Other results are the same.
+
+### Added
+
+- Nodes can have any number of children. ([#1])
+- All the IUPAC codes are accepted for ambiguous nucleotides, in lower or upper case.
+- `Q` can have states that are not seen at the tips.
+- Warnings when there is not enough information to estimate the rates of nucleotides, and when the states
+  at the tips are not possible with the given rates, branch lengths and prior.
+
+### Changed
+
+- The unnamed values of a numeric `prior` follow the order of the states in `Q`.
+- Clear errors when `Q` has the wrong number of states, when all the tips have the same state, so `Q`
+  can't be estimated, and for unknown nucleotides.
+- The rates of nucleotides are estimated by `sfreemap` itself instead of `phangorn`, which hides errors
+  that happen during the estimation and returns unfinished results. `phangorn` is no longer a dependency.
+
+### Fixed
+
+- Wrong results for `type = "dna"`:
+  - times and transitions were assigned to the wrong nucleotides;
+  - the rates didn't include the base frequencies, and were relative to branch lengths different from
+    the ones in the tree, so the number of transitions could be thousands of times too high;
+  - in most of the models, some of the rates were shared by the wrong pairs of nucleotides;
+  - errors while estimating the rates were hidden, in about 5% of the characters of the example dataset
+    with the default model;
+  - tips with ambiguous nucleotides resulted in `NaN`.
+- Wrong results, or an error, for trees with polytomies. ([#1])
+- `NaN` in all the results of trees with many tips, somewhere between 500 and 1,500.
+- Wrong results when the states of `Q` are not in alphabetical order.
+- Error when `tip_states` is a matrix with a single column.
+- Warnings about `NaNs produced` that had no effect on the results.
+- The DNA examples in the vignette use `type = "dna"`.
+- Tests that compared maps only looked at the trees, and not at the results.
+
 ## [1.2] - 2026-12-13
 
 **If you used the `ARD` model, or a rate matrix `Q` that is not symmetric, please run your analyses
@@ -64,7 +104,9 @@ the first item under [Fixed](#fixed).
 
 - Instructions to install the package from CRAN, where it is not available. ([#26])
 
+[1.3]: https://github.com/dpasqualin/sfreemap/compare/v1.2...v1.3
 [1.2]: https://github.com/dpasqualin/sfreemap/releases/tag/v1.2
+[#1]: https://github.com/dpasqualin/sfreemap/issues/1
 [#21]: https://github.com/dpasqualin/sfreemap/issues/21
 [#26]: https://github.com/dpasqualin/sfreemap/pull/26
 [#27]: https://github.com/dpasqualin/sfreemap/pull/27

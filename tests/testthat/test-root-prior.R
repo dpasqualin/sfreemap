@@ -43,8 +43,8 @@ test_that('prior is matched to states by name', {
     sm <- map(Q=Q, prior=root_colonial)
 
     expect_equal(sm$prior, root_colonial)
-    expect_equal(map(Q=Q, prior=rev(root_colonial)), sm)
-    expect_equal(map(Q=Q, prior=c(1, 0)), sm)
+    expect_same_maps(map(Q=Q, prior=rev(root_colonial)), sm)
+    expect_same_maps(map(Q=Q, prior=c(1, 0)), sm)
     expect_false(isTRUE(all.equal(map(Q=Q, prior=root_solitary)$mapped.edge, sm$mapped.edge)))
 })
 
@@ -93,9 +93,9 @@ test_that('a list of priors works', {
     # single tree, with Q given, estimated, and one for each prior
     one_q <- map(Q=Q, prior=priors)
     expect_equal(get_priors(one_q), priors)
-    expect_equal(one_q[[2]], map(Q=Q, prior=root_solitary))
+    expect_same_maps(one_q[[2]], map(Q=Q, prior=root_solitary))
     expect_equal(get_priors(map(prior=priors)), priors)
-    expect_equal(map(Q=list(Q, Q), prior=priors), one_q)
+    expect_same_maps(map(Q=list(Q, Q), prior=priors), one_q)
 
     # one prior for each tree
     trees <- sfreemap.corals.trees[1:2]
