@@ -134,11 +134,6 @@ sfreemap(trees, states, prior = c(colonial = 0, solitary = 1))
 
 The prior does not affect the estimation of the rate matrix. See `?sfreemap` for details.
 
-### Known limitation
-
-Use the `SYM` (default) or `ER` model for standard characters. Results of the `ARD` model are
-currently not reliable, because part of the calculation assumes that the rate matrix is symmetric.
-
 ## Documentation
 
 The reference manual describes all the available functions:
