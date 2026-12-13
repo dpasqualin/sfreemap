@@ -3,7 +3,7 @@
 \title{Plot the dwelling times distribution of a state in a given tree}
 \usage{
 plot_distribution_tree(map, state='all', type='emr', conf_level=95, number_of_ticks=20
-                    , tip_states=NULL, fsize=0.7, ftype="i", lwd=3, tip.label=NULL)
+                    , tip_states=NULL, cex=0.9, ftype="i", lwd=3, tip.label=NULL)
 }
 \examples{
 sm <- sfreemap(sfreemap.corals.trees, sfreemap.corals.tips, parallel=FALSE)
@@ -18,7 +18,7 @@ tree <- plot_distribution_tree(map, state='colonial', tip_states=sfreemap.corals
 	\item{conf_level}{An integer representing the confidence level desired, ranging from 0 to 100. Defaults to 95 percent;}
 	\item{number_of_ticks}{The number of intervals in which the data will be divided. Defaults to 20;}
     \item{tip_states}{tip states as provided to \code{\link{sfreemap}};}
-    \item{fsize}{relative font size for tip labels;}
+    \item{cex}{relative font size for tip labels and legend. Defaults to 0.9;}
     \item{ftype}{font type - options are "reg", "i" (italics), "b" (bold), or "bi" (bold-italics);}
     \item{lwd}{line width for three branches.}
     \item{tip.label}{A vector containing the tip names. Defaults to NULL, meaning tip names will be get from the \code{phylo} object}

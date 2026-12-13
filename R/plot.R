@@ -74,12 +74,12 @@ plot_distribution_chart <- function(map, nodes=NULL, trees=NULL, states=NULL, co
 	  function(x) format(x, digits=5)
 	}
 
-	p <- ggplot(melted, aes_string(x='x', y='value', fill='variable')) +
+	p <- ggplot(melted, aes(x=.data$x, y=.data$value, fill=.data$variable)) +
 			# define the alpha for bars inside and outside HPD
-	 		scale_alpha_discrete(range=c(0.3, 0.6), guide=FALSE) +
+	 		scale_alpha_ordinal(range=c(0.3, 0.6), guide="none") +
 			# x+2.5 ensures that the beginning of the bar will be at the
 			# beginning of the interval, and not at the middle
-			geom_bar(stat="identity", position="identity", aes_string(alpha='alpha')) +
+			geom_bar(stat="identity", position="identity", aes(alpha=.data$alpha)) +
 			# x and y labels
 			xlab(xlabel) + ylab(ylabel) +
 			# add title and subtitle

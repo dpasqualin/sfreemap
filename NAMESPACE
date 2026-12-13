@@ -34,9 +34,9 @@ importFrom(parallel, mclapply, detectCores, makeCluster, parApply, stopCluster)
 
 importFrom(reshape2, melt)
 
-importFrom(ggplot2, ggplot, scale_alpha_discrete, scale_fill_discrete, aes
+importFrom(ggplot2, ggplot, scale_alpha_ordinal, scale_fill_discrete, aes
                   , geom_bar, ggtitle, theme, element_text, xlab, ylab
-                  , scale_x_continuous, aes_string, geom_histogram)
+                  , scale_x_continuous, .data, geom_density)
 
 importFrom(seqinr, read.fasta)
 
