@@ -179,7 +179,8 @@ sfreemap <- function(tree, tip_states, Q=NULL, type="standard", model="SYM", met
         return(serial_or_parallel(ncol(tip_states), tree, tip_states, Q, prior))
     } else if (!is.rooted(tree)) {
         # all trees must be rooted
-        stop("'tree' must be rooted")
+        stop("'tree' must be rooted. If it is, but more than two branches start at the root, "
+             , "use 'tree$root.edge <- 0' to tell so.")
     }
 
     # tol gives the tolerance for zero elements in Q.
@@ -229,35 +230,44 @@ sfreemap <- function(tree, tip_states, Q=NULL, type="standard", model="SYM", met
     # We set the class here so we can use functions like reorder.sfreemap
     class(tree) <- c("sfreemap", "phylo")
 
-    if (all(!is.null(Q), is.matrix(Q))) {
-        QP <- Q_matrix(tree, tip_states, Q, model, prior, tol, type)
+    # a single character can also be given as a matrix with one column
+    if (is.matrix(tip_states)) {
+        tip_states <- setNames(tip_states[,1], rownames(tip_states))
+    }
+
+    # Q is estimated unless it is a matrix
+    if (!is.matrix(Q)) {
+        Q <- NULL
+    }
+
+    states <- order_states(tip_states, type, Q)
+    states_matrix <- build_states_matrix(tree$tip.label, tip_states, states, type)
+
+    if (!is.null(Q)) {
+        if (is.null(rownames(Q))) {
+            dimnames(Q) <- list(states, states)
+        }
+        QP <- Q_matrix(tree, states_matrix, Q, model, prior, tol, omp)
     } else if (type == 'standard') {
         # standard data type has currently two ways of estimating the rate matrix
         if (method == "empirical") {
-            QP <- Q_empirical(tree, tip_states, prior, model, tol, omp)
+            QP <- Q_empirical(tree, states_matrix, prior, model, tol, omp)
         } else if (method == "mcmc") {
-            QP <- Q_mcmc(tree, tip_states, prior, model, gamma_prior, tol, burn_in
+            QP <- Q_mcmc(tree, states_matrix, prior, model, gamma_prior, tol, burn_in
                          , sample_freq, vQ, n_simulation, omp)
             Q <- lapply(QP, function(x) x$Q)
             prior <- lapply(QP, function(x) x$prior)
             # TODO: how to pass on logL?
             return(serial_or_parallel(length(QP), tree, tip_states, Q, prior))
         }
-    # Estimating Q when using nucleotide data
-    } else if (all(type == "dna", is.null(Q))) {
-        QP <- Q_dna(tip_states, tree, model, tol)
+    } else {
+        # Estimating Q when using nucleotide data
+        QP <- Q_dna(tree, states_matrix, model, tol, omp)
     }
 
     # NOTE: It's important to notice that below this point it is garantee that
     # we are dealing with a single tree (a "phylo" object), a single Q matrix,
     # a single prior and a single character.
-
-    if (type == "dna") {
-        states <- c("a", "c", "t", "g", "-")
-    } else {
-        states <- NULL
-    }
-    tip_states <- build_states_matrix(tree$tip.label, tip_states, states)
 
     # Set the final value
     Q <- QP$Q
@@ -287,11 +297,11 @@ sfreemap <- function(tree, tip_states, Q=NULL, type="standard", model="SYM", met
 
     # Acquire more info about the tree.
     tree_extra <- list(
-        states = tip_states
+        states = states_matrix
         , n_states = nrow(Q)
         , n_edges = length(tree$edge.length)
-        , n_tips = nrow(tip_states)
-        , n_nodes = nrow(tip_states) + tree$Nnode
+        , n_tips = nrow(states_matrix)
+        , n_nodes = nrow(states_matrix) + tree$Nnode
     )
 
     # Reorder the tree so the root is the first row of the matrix.
@@ -311,6 +321,10 @@ sfreemap <- function(tree, tip_states, Q=NULL, type="standard", model="SYM", met
 
     # Compute the expected values, an array of [state, state, edge]
     moments <- posterior_moments(Q, tree, fl, omp)
+    if (any(!is.finite(moments))) {
+        warning("some results are not available, because the states at the tips are not possible with "
+                , "these rates, branch lengths and prior.", call.=FALSE)
+    }
 
     # Build dwelling times and number of transitions
     states <- rownames(Q)

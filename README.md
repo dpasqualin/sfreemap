@@ -62,7 +62,7 @@ This also installs the R packages that `sfreemap` depends on.
 You need `git`. First install the dependencies from the R console:
 
 ```r
-install.packages(c("Rcpp", "RcppArmadillo", "ape", "phytools", "phangorn", "reshape2", "ggplot2", "seqinr"))
+install.packages(c("Rcpp", "RcppArmadillo", "ape", "phytools", "reshape2", "ggplot2", "seqinr"))
 ```
 
 Then clone the repository and install the package from a terminal:
@@ -105,7 +105,7 @@ turn this off. Running in parallel is not supported on Windows.
 
 ### Using your own data
 
-You need one or more rooted trees and the state of each tip. The states are a vector named after the
+You need one or more rooted trees, which can have polytomies, and the state of each tip. The states are a vector named after the
 tip labels:
 
 ```r

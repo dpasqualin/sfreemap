@@ -22,7 +22,7 @@ S3method(print, correlation)
 S3method('+', correlation)
 
 
-importFrom(stats, as.formula, cor, dgamma, nlm, nlminb, optim, optimize
+importFrom(stats, as.formula, cor, dgamma, nlminb, optim, optimize
                 , reorder, rgamma, rnorm, runif, setNames)
 
 importFrom(graphics, hist, pairs, par, rect, strheight, strwidth, symbols
@@ -34,8 +34,8 @@ importFrom(methods, hasArg)
 
 importFrom(utils, read.csv, tail)
 
-importFrom(ape, ace, di2multi, is.binary, is.rooted, is.ultrametric
-              , matexpo, multi2di, nodelabels, plot.phylo, read.tree
+importFrom(ape, ace, di2multi, is.rooted, is.ultrametric
+              , matexpo, nodelabels, plot.phylo, read.tree
               , reorder.phylo, write.tree, all.equal.phylo, drop.tip, root)
 
 importFrom(phytools, matchNodes, to.matrix, countSimmap, pbtree, sim.history
@@ -50,4 +50,3 @@ importFrom(ggplot2, ggplot, scale_alpha_ordinal, scale_fill_discrete, aes
 
 importFrom(seqinr, read.fasta)
 
-importFrom(phangorn, phyDat, pml, pml.control, optim.pml)

@@ -74,6 +74,17 @@ arma::cube transition_probabilities(arma::mat Q, arma::vec edges, int omp) {
     return P;
 }
 
+// Only the proportions between the likelihoods of each state matter. Dividing them
+// by the largest one avoids numbers that are too small to be represented, which
+// otherwise happens on trees with many tips.
+arma::rowvec rescale_likelihoods(arma::rowvec x) {
+    double max = x.max();
+    if (max > 0) {
+        x /= max;
+    }
+    return x;
+}
+
 // For each edge, returns a matrix M so that
 //   M(i,i) is the expected time spent in state i
 //   M(i,j) * Q(i,j) is the expected number of transitions from i to j
@@ -83,45 +94,48 @@ arma::cube transition_probabilities(arma::mat Q, arma::vec edges, int omp) {
 // starts in state a and ends in state b, then
 //   M(i,j) = integral from 0 to t of sum_ab P(s)(a,i) W(a,b) P(t-s)(j,b) ds / L
 // which is the upper right block of t * exp([Q't W; 0 Q't]) / L (Van Loan, 1978).
+//
+// L is the likelihood of the tree. The time spent in all states has to be t, so L
+// is also the trace of that block, whatever the scale of W.
 // [[Rcpp::depends("RcppArmadillo")]]
 // [[Rcpp::export]]
 arma::cube posterior_moments(arma::mat Q, List tree, List fl, int omp) {
 
-    arma::mat edge = tree["edge"];
     arma::vec edge_length = tree["edge.length"];
-    arma::mat f = fl["F"];
-    arma::mat g = fl["G"];
-    arma::mat s = fl["S"];
-    double likelihood = fl["L"];
+    arma::mat above = fl["above"];
+    arma::mat below = fl["below"];
 
-    int n_edges = edge.n_rows;
+    int n_edges = edge_length.n_elem;
     int n = Q.n_rows;
     arma::cube M(n, n, n_edges);
 
     omp_set_num_threads(omp);
     #pragma omp parallel for default(shared)
     for (int e=0; e<n_edges; e++) {
-        int parent = edge(e,0) - 1; // nodes start at 1 in R...
-        int child = edge(e,1) - 1;
-        // edges are in pruningwise order, so siblings are next to each other
-        int sibling = edge(e%2==0 ? e+1 : e-1, 1) - 1;
-
-        arma::mat W = (g.row(parent) % s.row(sibling)).t() * f.row(child);
-        // the likelihoods can be really small, so use values up to 1 and scale back
-        double scale = W.max();
+        arma::mat W = above.row(e).t() * below.row(e);
 
         arma::mat block(2*n, 2*n, arma::fill::zeros);
         block.submat(0, 0, n-1, n-1) = Q.t() * edge_length(e);
         block.submat(n, n, 2*n-1, 2*n-1) = Q.t() * edge_length(e);
-        block.submat(0, n, n-1, 2*n-1) = W / scale;
+        block.submat(0, n, n-1, 2*n-1) = W / W.max();
         block = exp_rates(block);
 
-        M.slice(e) = block.submat(0, n, n-1, 2*n-1) * (edge_length(e) * scale / likelihood);
+        arma::mat moments = block.submat(0, n, n-1, 2*n-1);
+        M.slice(e) = moments * (edge_length(e) / arma::trace(moments));
     }
 
     return M;
 }
 
+// Likelihoods of the data on each side of each edge, with one row for each edge
+// and one column for each state. Each row has its own scale.
+//   below   data at the tips that descend from the edge, given the state at the
+//           end of the edge
+//   above   all the other tips and the root prior, together with the state at the
+//           beginning of the edge
+//
+// Edges must be in pruningwise order: children come before their parents and
+// siblings are next to each other. Nodes can have any number of children.
 // [[Rcpp::depends("RcppArmadillo")]]
 // [[Rcpp::export]]
 List fractional_likelihoods(List tree, List tree_extra, arma::rowvec prior
@@ -136,65 +150,52 @@ List fractional_likelihoods(List tree, List tree_extra, arma::rowvec prior
 
     arma::mat edge = tree["edge"];
     arma::mat states = tree_extra["states"];
-    arma::mat f(n_nodes, n_states, arma::fill::zeros);
-    arma::mat g(n_nodes, n_states, arma::fill::zeros);
-    arma::mat s(n_nodes, n_states, arma::fill::zeros);
-    arma::mat t_right(n_states, n_states);
-    arma::mat t_left(n_states, n_states);
-    double likelihood;
-    int i, j, e, p, right, left, root_node;
-    List ret;
+    arma::mat node_below(n_nodes, n_states, arma::fill::ones);
+    arma::mat node_above(n_nodes, n_states);
+    arma::mat above(n_edges, n_states);
+    arma::mat below(n_edges, n_states);
+    // same as "below", but given the state at the beginning of the edge
+    arma::mat start(n_edges, n_states);
+    int e, first, last, parent, child;
 
-    // Initialize f
-    for (i=0; i<n_tips; i++) {
-        f.row(i) = states.row(i);
+    node_below.head_rows(n_tips) = states;
+
+    // From the tips to the root
+    for (e=0; e<n_edges; e++) {
+        parent = edge(e,0) - 1; // nodes start at 1 in R...
+        child = edge(e,1) - 1;
+
+        below.row(e) = node_below.row(child);
+        start.row(e) = below.row(e) * tp.slice(e).t();
+        node_below.row(parent) = rescale_likelihoods(node_below.row(parent) % start.row(e));
     }
 
-    // Calculate F_u and S_b
-    for (e=0; e<n_edges; e+=2) {
-        p = edge(e,0) - 1; // nodes start at 1 in R...
-        right = edge(e,1) - 1;
-        left = edge(e+1,1) - 1;
+    // From the root to the tips, one group of siblings (first to last) at a time
+    node_above.row(edge(n_edges-1,0) - 1) = prior;
 
-        t_right = tp.slice(e);
-        t_left = tp.slice(e+1);
+    for (last=n_edges-1; last>=0; last=first-1) {
+        first = last;
+        while (first > 0 && edge(first-1,0) == edge(last,0)) {
+            first--;
+        }
 
-        for (i=0; i<n_states; i++) {
-            for (j=0; j<n_states; j++) {
-                s(right,i) += f(right,j) * t_right(i,j);
-                s(left,i)  += f(left,j) * t_left(i,j);
-            }
-            f(p,i) = s(right,i) * s(left,i);
+        // What is above an edge is what is above its parent and below its
+        // siblings. Go through the siblings on the left, then on the right.
+        arma::rowvec left = node_above.row(edge(last,0) - 1);
+        for (e=first; e<=last; e++) {
+            above.row(e) = left;
+            left = rescale_likelihoods(left % start.row(e));
+        }
+
+        arma::rowvec right(n_states, arma::fill::ones);
+        for (e=last; e>=first; e--) {
+            above.row(e) = rescale_likelihoods(above.row(e) % right);
+            right = rescale_likelihoods(right % start.row(e));
+
+            child = edge(e,1) - 1;
+            node_above.row(child) = rescale_likelihoods(above.row(e) * tp.slice(e));
         }
     }
 
-    // Calculate likelihood using prior and F_root
-    root_node = edge(n_edges-1,0)-1;
-    likelihood = sum(f.row(root_node) % prior);
-    g.row(root_node) = prior;
-
-    // Calculate G_u. Here we go from the parent state j to the child state i, so
-    // the probability is P(j,i)
-    for (e=n_edges-1; e>=1; e-=2) {
-        p = edge(e,0) - 1;
-        left = edge(e,1) - 1;
-        right = edge(e-1,1) - 1;
-
-        t_left = tp.slice(e);
-        t_right = tp.slice(e-1);
-
-        for (i=0; i<n_states; i++) {
-            for (j=0; j<n_states; j++) {
-                g(left,i)  += g(p,j) * s(right,j) * t_left(j,i);
-                g(right,i) += g(p,j) * s(left,j) * t_right(j,i);
-            }
-        }
-    }
-
-    ret["F"] = f;
-    ret["G"] = g;
-    ret["S"] = s;
-    ret["L"] = likelihood;
-
-    return(ret);
+    return List::create(Named("above") = above, Named("below") = below);
 }

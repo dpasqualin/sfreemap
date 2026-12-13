@@ -1,103 +1,53 @@
+# Functions below estimate, or just use, the transition matrix Q. They receive:
+#   states  matrix with one row for each tip and one column for each state, as
+#           returned by build_states_matrix
+
 # Return the transition matrix Q calculated empirically
-Q_empirical <- function(tree, tip_states, prior, model, tol, omp) {
+Q_empirical <- function(tree, states, prior, model, tol, omp) {
 
-    tip_states <- build_states_matrix(tree$tip.label, tip_states)
-
-    states <- tip_states/rowSums(tip_states)
-
-    n_states <- ncol(states)
-
-    # Reorder tree and create a copy called bt. Not sure why
-    # phytools need this...
-    new_tree <- bt <- reorder.phylo(tree, "cladewise")
-
-    if (!ape::is.binary(bt)) {
-        # NOTE: find out what this does...
-        bt <- multi2di(bt)
+    if (ncol(states) < 2) {
+        stop("'Q' can't be estimated because all tips have the same state.", call.=FALSE)
     }
 
-    # NOTE: Add comments to this snipped. It was adapted from phytools
-    # and I need to understand what it is doing
-    pars <- getPars(bt, states, model, Q=NULL, new_tree, tol, n_states, omp)
-    Q <- pars$Q
-    logL <- pars$loglik
+    pars <- getPars(tree, states, model, Q=NULL, tol, omp)
 
     # Set prior (pi)
-    prior <- root_prior(prior, colnames(states), Q)
+    prior <- root_prior(prior, colnames(states), pars$Q)
 
-    return (list(Q=Q, prior=prior, logL=logL))
+    return (list(Q=pars$Q, prior=prior, logL=pars$loglik))
 
 }
 
 # Return the transition matrix Q if it has been passed as a matrix
-Q_matrix <- function(tree, tip_states, Q, model, prior, tol, type) {
+Q_matrix <- function(tree, states, Q, model, prior, tol, omp) {
 
-    if (type == "dna") {
-        states <- c("a", "c", "t", "g", "-")
-    } else {
-        states <- NULL
-    }
-
-    tip_states <- build_states_matrix(tree$tip.label, tip_states, states)
-
-    states <- tip_states/rowSums(tip_states)
-
-    n_states <- ncol(states)
-
-    # Reorder tree and create a copy called bt. Not sure why
-    # phytools need this...
-    new_tree <- bt <- reorder.phylo(tree, "cladewise")
-
-    XX <- getPars(bt, states, model, Q=Q, new_tree, tol, n_states)
-    logL <- XX$loglik
+    pars <- getPars(tree, states, model, Q=Q, tol, omp)
 
     # Set the priors
     prior <- root_prior(prior, colnames(states), Q)
 
-    return (list(Q=Q, prior=prior, logL=logL))
+    return (list(Q=Q, prior=prior, logL=pars$loglik))
 }
 
 # Return the transition matrix Q calculated using a markov chain
-Q_mcmc <- function(tree, tip_states, prior, model, gamma_prior, tol, burn_in, sample_freq, vQ, n_simulations, omp) {
+Q_mcmc <- function(tree, states, prior, model, gamma_prior, tol, burn_in, sample_freq, vQ, n_simulations, omp) {
 
-    tip_states <- build_states_matrix(tree$tip.label, tip_states)
-
-    states <- tip_states/rowSums(tip_states)
-
-    n_states <- ncol(states)
-
-    # Reorder tree and create a copy called bt. Not sure why phytools need this copy.
-    # TODO: As we set the order of the tree in the main function, maybe we don't need
-    # to do it here again.
-    new_tree <- bt <- reorder.phylo(tree, "cladewise")
+    if (ncol(states) < 2) {
+        stop("'Q' can't be estimated because all tips have the same state.", call.=FALSE)
+    }
 
     # Define prior
     if (gamma_prior$use.empirical) {
-        qq <- apeAce(bt, states, model)$rates
+        qq <- apeAce(tree, states, model, omp)$rates
         gamma_prior$alpha <- qq * gamma_prior$beta
     }
 
-    XX <- mcmcQ(bt, states, model, new_tree, tol, n_states, burn_in, sample_freq, n_simulations, vQ, gamma_prior, omp)
-    # We compute the likelihood again anyway, maybe we could skip this
-
-    join_Q_with_prior <- function(idx, Q_list, prior_list, logL_list) {
-        return (list(Q=Q_list[[idx]]
-                     , prior=prior_list[[idx]]
-                     , logL=logL_list[[idx]])
-                )
-    }
-
-    Q <- lapply(XX, function(x) x$Q)
-    logL <- lapply(XX, function(x) x$loglik)
+    XX <- mcmcQ(tree, states, model, tol, ncol(states), burn_in, sample_freq, n_simulations, vQ, gamma_prior, omp)
 
     # Set one prior (pi) for each sampled Q
-    prior <- lapply(Q, function(q) root_prior(prior, colnames(states), q))
-
-    return(lapply(1:n_simulations, join_Q_with_prior
-                    , Q_list=Q
-                    , prior_list=prior
-                    , logL_list=logL))
-
+    return (lapply(XX, function(x) {
+        list(Q=x$Q, prior=root_prior(prior, colnames(states), x$Q), logL=x$loglik)
+    }))
 }
 
 
@@ -107,29 +57,18 @@ Q_mcmc <- function(tree, tip_states, prior, model, gamma_prior, tol, burn_in, sa
 # PHYTOOLS
 # get pars
 # written by Liam J. Revell 2013
-getPars<-function(bt,xx,model,Q,tree,tol,m,omp=1,liks=TRUE){
-    XX<-apeAce(bt,xx,model,omp,fixedQ=Q,output.liks=liks)
-    N<-length(bt$tip.label)
+getPars<-function(tree,xx,model,Q,tol,omp=1){
+    XX<-apeAce(tree,xx,model,omp,fixedQ=Q)
+    m<-ncol(xx)
     II<-XX$index.matrix
     lvls<-XX$states
-    if(liks){
-        L<-XX$lik.anc
-        rownames(L)<-N+1:nrow(L)
-        if(!ape::is.binary(tree)){
-            ancNames<-matchNodes(tree,bt)
-            L<-L[as.character(ancNames[,2]),]
-            rownames(L)<-ancNames[,1]
-        }
-        L<-rbind(xx,L)
-        rownames(L)[1:N]<-1:N
-    } else L<-NULL
     if(any(XX$rates<tol)){
         #message(paste("\nWarning: some elements of Q not numerically distinct from 0; setting to",tol,"\n"))
         XX$rates[XX$rates<tol]<-tol
     }
     Q<-matrix(XX$rates[II],m,m,dimnames=list(lvls,lvls))
     diag(Q)<--rowSums(Q,na.rm=TRUE)
-    return(list(Q=Q,L=L,loglik=XX$loglik))
+    return(list(Q=Q,loglik=XX$loglik))
 }
 
 # PHYTOOLS
@@ -150,29 +89,12 @@ statdist <- function(Q){
     }
 }
 
-# PHYTOOLS
-.getSEs <- function(out)
-{
-    h <- out$hessian
-    if (any(diag(h) == 0)) {
-        warning("The likelihood gradient seems flat in at least one dimension (gradient null):\ncannot compute the standard-errors of the transition rates.\n")
-        se <- rep(NaN, nrow(h))
-    } else {
-        se <- sqrt(diag(solve(h)))
-    }
-    se
-}
-
 # function for conditional likelihoods at nodes, from ace(...,type="discrete")
 # modified (only very slightly) from E. Paradis et al. 2013
-apeAce <- function(tree,x,model,omp,fixedQ=NULL,...){
-    if(hasArg(output.liks)) output.liks<-list(...)$output.liks
-    else output.liks<-TRUE
+apeAce <- function(tree,x,model,omp,fixedQ=NULL){
     ip<-0.1
-    nb.tip<-length(tree$tip.label)
-    nb.node<-tree$Nnode
     if(is.matrix(x)){
-        x<-x[tree$tip.label,]
+        x<-x[tree$tip.label,,drop=FALSE]
         nl<-ncol(x)
         lvls<-colnames(x)
     } else {
@@ -215,35 +137,16 @@ apeAce <- function(tree,x,model,omp,fixedQ=NULL,...){
     index.matrix[tmp]<-NA
     rate[tmp]<-0
     rate[rate==0]<-np+1
-    liks<-matrix(0,nb.tip+nb.node,nl)
-    TIPS<-1:nb.tip
-    if(is.matrix(x)) liks[TIPS,]<-x
-    else liks[cbind(TIPS,x)]<-1
-    phy<-reorder.phylo(tree,"pruningwise")
+    if(!is.matrix(x)) x<-1*outer(x,1:nl,"==")
+    logL<-tree_likelihood(tree,x,omp)
 
-    dev<-function(p,output.liks=FALSE,fixedQ=NULL){
+    dev<-function(p,fixedQ=NULL){
         if(any(is.nan(p))||any(is.infinite(p))) return(1e+50)
-        comp<-numeric(nb.tip+nb.node)
         if(is.null(fixedQ)){
             Q[]<-c(p,0)[rate]
             diag(Q)<--rowSums(Q)
         } else Q<-fixedQ
-
-        tb <- transition_probabilities(Q, phy$edge.length, omp)
-
-        for(i in seq(from=1,by=2,length.out=nb.node)){
-            j<-i+1L
-            anc<-phy$edge[i,1]
-            des1<-phy$edge[i,2]
-            des2<-phy$edge[j,2]
-            v.l<-tb[,,i]%*%liks[des1,]
-            v.r<-tb[,,j]%*%liks[des2,]
-            v<-v.l*v.r
-            comp[anc]<-sum(v)
-            liks[anc,]<-v/comp[anc]
-        }
-        if(output.liks) return(liks[-TIPS,])
-        dev<--2*sum(log(comp[-TIPS]))
+        dev<--2*logL(Q)
         if(is.na(dev)) Inf else dev
     }
     if(is.null(fixedQ)){
@@ -252,20 +155,7 @@ apeAce <- function(tree,x,model,omp,fixedQ=NULL,...){
         obj<-list()
         obj$loglik <- -out$objective/2
         obj$rates <- out$par
-        oldwarn <- options("warn")
-        options(warn = -1)
-        out.nlm <- try(nlm(function(p) dev(p), p = obj$rates, iterlim = 1,
-                           stepmax = 0, hessian = TRUE), silent = TRUE)
-        options(oldwarn)
-        obj$se <- if (inherits(out.nlm, "try-error")) {
-            warning("model fit suspicious: gradients apparently non-finite")
-            rep(NaN, np)
-        } else .getSEs(out.nlm)
         obj$index.matrix <- index.matrix
-        if(output.liks){
-            obj$lik.anc<-dev(obj$rates,TRUE)
-            colnames(obj$lik.anc)<-lvls
-        }
         obj$states<-lvls
     } else {
         out<-dev(rep(ip,length.out=np),fixedQ=Q)
@@ -273,10 +163,6 @@ apeAce <- function(tree,x,model,omp,fixedQ=NULL,...){
         obj$loglik<--out/2
         obj$rates<-fixedQ[sapply(1:np,function(x,y) which(x==y),index.matrix)]
         obj$index.matrix<-index.matrix
-        if(output.liks){
-            obj$lik.anc<-dev(obj$rates,TRUE,fixedQ=Q)
-            colnames(obj$lik.anc)<-lvls
-        }
         obj$states<-lvls
     }
     return(obj)
@@ -285,7 +171,7 @@ apeAce <- function(tree,x,model,omp,fixedQ=NULL,...){
 # PHYTOOLS
 # mcmc for Q used in Q="mcmc"
 # written by Liam J. Revell 2013
-mcmcQ<-function(bt,xx,model,tree,tol,m,burnin,samplefreq,nsim,vQ,prior,omp){
+mcmcQ<-function(tree,xx,model,tol,m,burnin,samplefreq,nsim,vQ,prior,omp){
     update<-function(x){
         ## x<-exp(log(x)+rnorm(n=np,mean=0,sd=sqrt(vQ)))
         x<-abs(x+rnorm(n=np,mean=0,sd=sqrt(vQ)))
@@ -319,13 +205,13 @@ mcmcQ<-function(bt,xx,model,tree,tol,m,burnin,samplefreq,nsim,vQ,prior,omp){
     p<-rgamma(np,prior$alpha,prior$beta)
     Q<-matrix(p[rate],m,m)
     diag(Q)<--rowSums(Q,na.rm=TRUE)
-    yy<-getPars(bt,xx,model,Q,tree,tol,m,omp)
+    yy<-getPars(tree,xx,model,Q,tol,omp)
     #cat("Running MCMC burn-in. Please wait....\n")
     for(i in 1:burnin){
         pp<-update(p)
         Qp<-matrix(pp[rate],m,m)
         diag(Qp)<--rowSums(Qp,na.rm=TRUE)
-        zz<-getPars(bt,xx,model,Qp,tree,tol,m,omp,FALSE)
+        zz<-getPars(tree,xx,model,Qp,tol,omp)
         p.odds<-exp(zz$loglik+sum(dgamma(pp,prior$alpha,prior$beta,log=TRUE))-
             yy$loglik-sum(dgamma(p,prior$alpha,prior$beta,log=TRUE)))
         if(p.odds>=runif(n=1)){
@@ -340,7 +226,7 @@ mcmcQ<-function(bt,xx,model,tree,tol,m,burnin,samplefreq,nsim,vQ,prior,omp){
         pp<-update(p)
         Qp<-matrix(pp[rate],m,m)
         diag(Qp)<--rowSums(Qp,na.rm=TRUE)
-        zz<-getPars(bt,xx,model,Qp,tree,tol,m,omp,FALSE)
+        zz<-getPars(tree,xx,model,Qp,tol,omp)
         p.odds<-exp(zz$loglik+sum(dgamma(pp,prior$alpha,prior$beta,log=TRUE))-
             yy$loglik-sum(dgamma(p,prior$alpha,prior$beta,log=TRUE)))
         if(p.odds>=runif(n=1)){
@@ -350,7 +236,7 @@ mcmcQ<-function(bt,xx,model,tree,tol,m,burnin,samplefreq,nsim,vQ,prior,omp){
         if(i%%samplefreq==0){
             Qi<-matrix(p[rate],m,m)
             diag(Qi)<--rowSums(Qi,na.rm=TRUE)
-            XX[[i/samplefreq]]<-getPars(bt,xx,model,Qi,tree,tol,m,omp,TRUE)
+            XX[[i/samplefreq]]<-getPars(tree,xx,model,Qi,tol,omp)
         }
     }
     return(XX)
