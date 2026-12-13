@@ -19,21 +19,11 @@ Q_empirical <- function(tree, tip_states, prior, model, tol, omp) {
     # NOTE: Add comments to this snipped. It was adapted from phytools
     # and I need to understand what it is doing
     pars <- getPars(bt, states, model, Q=NULL, new_tree, tol, n_states, omp)
-    L <- pars$L
     Q <- pars$Q
     logL <- pars$loglik
 
     # Set prior (pi)
-    if (prior[1] == "equal") {
-        # set equal
-        prior <- setNames(rep(1/n_states, n_states), colnames(L))
-    } else if (prior[1] == "estimated") {
-        # set from stationary distribution
-        prior <- statdist(Q)
-    } else {
-        # obtain from input
-        prior <- prior/sum(prior)
-    }
+    prior <- root_prior(prior, colnames(states), Q)
 
     return (list(Q=Q, prior=prior, logL=logL))
 
@@ -59,18 +49,10 @@ Q_matrix <- function(tree, tip_states, Q, model, prior, tol, type) {
     new_tree <- bt <- reorder.phylo(tree, "cladewise")
 
     XX <- getPars(bt, states, model, Q=Q, new_tree, tol, n_states)
-    # NOTE: do we need this?
-    L <- XX$L
     logL <- XX$loglik
 
     # Set the priors
-    if (prior[1] == "equal") {
-        prior <- setNames(rep(1/n_states,n_states), colnames(L)) # set equal
-    } else if (prior[1] == "estimated") {
-        prior <- statdist(Q) # set from stationary distribution
-    } else {
-        prior <- prior/sum(prior) # obtain from input
-    }
+    prior <- root_prior(prior, colnames(states), Q)
 
     return (list(Q=Q, prior=prior, logL=logL))
 }
@@ -106,18 +88,10 @@ Q_mcmc <- function(tree, tip_states, prior, model, gamma_prior, tol, burn_in, sa
     }
 
     Q <- lapply(XX, function(x) x$Q)
-    L <- lapply(XX, function(x) x$L)
     logL <- lapply(XX, function(x) x$loglik)
 
-    if (prior[1] == "equal") {
-        prior <- setNames(rep(1/n_states,n_states), colnames(L)) # set equal
-        prior <- lapply(1:n_simulations, function(x,y) y, y=prior)
-    } else if (prior[1] == "estimated") {
-        prior <- lapply(Q, statdist) # set from stationary distribution
-    } else {
-        prior <- prior/sum(prior) # obtain from input
-        prior <- lapply(1:n_simulations, function(x,y) y, y=prior)
-    }
+    # Set one prior (pi) for each sampled Q
+    prior <- lapply(Q, function(q) root_prior(prior, colnames(states), q))
 
     return(lapply(1:n_simulations, join_Q_with_prior
                     , Q_list=Q

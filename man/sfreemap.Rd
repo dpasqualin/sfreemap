@@ -59,13 +59,23 @@ a fixed value of the transition matrix, Q, instead of by sampling Q from its pos
 	\item{...}{Optional parameters, listed below:
 
     \itemize{
-		\item \code{"prior"}: the prior distribution on the root node of the tree. Options are:
+		\item \code{"prior"}: the probability of each state at the root node of the tree, the equivalent
+		of the argument \code{pi} of \code{\link[phytools]{make.simmap}}. Options are:
 		\itemize{
-			\item \code{"equal"} (default): root node is sampled from the conditional
-			scaled likelihood distribution at the root;
+			\item \code{"equal"} (default): all states have the same probability;
 			\item \code{"estimated"}: the stationary distribution is estimated by numerically
 			solving \code{pi*Q=0};
+			\item A numeric vector with one value for each state, preferably named after the states, as in
+			\code{c(a=0.9, b=0.1)}. Use 1 for one state and 0 for the others to fix the state of the root.
+			Values are divided by their sum. Without names, they should follow the sorted order of the states;
+			\item A list with any of the above, to use a different prior for each tree, \code{Q} matrix or
+			character. With a single one of these, the result has one mapped tree for each prior.
 		}
+
+		The prior is used to map the characters, but not to estimate \code{Q} or to calculate \code{logL}.
+		This is different from \code{\link[phytools]{make.simmap}}, where \code{pi} also affects the estimated
+		rates. When \code{type="dna"}, the prior can only be set if \code{Q} is given. Otherwise the base
+		frequencies of the fitted model are used;
 
 		\item \code{"tol"} (default: 1e-8): the tolerance for zero elements in Q, elements less then
 		tol will be set to tol;
@@ -114,13 +124,28 @@ a fixed value of the transition matrix, Q, instead of by sampling Q from its pos
 
 		\item{logL}{The likelihood of calculated for the given or sampled Q;}
 
-        \item{prior}{The prios given or calculated for the root node;}
+        \item{prior}{The prior given or calculated for the root node;}
 }
 
 \references{
 Vladimir N Minin e Marc A Suchard. Fast, accurate and simulation-free
 stochastic mapping. Philosophical Transactions of the Royal Society B:
 Biological Sciences, 363 (1512): 3985-3995, 2008.
+}
+
+\examples{
+tree <- sfreemap.corals.trees[[1]]
+
+# Root can be in any state, with the same probability
+sfreemap(tree, sfreemap.corals.tips)$prior
+
+# Set the probability of each state at the root
+prior <- c(colonial=0.9, solitary=0.1)
+sfreemap(tree, sfreemap.corals.tips, prior=prior)$prior
+
+# Fix the state of the root
+prior <- c(colonial=0, solitary=1)
+sfreemap(tree, sfreemap.corals.tips, prior=prior)$prior
 }
 
 \author{Diego Pasqualin \email{dpasqualin@inf.ufpr.br}}
