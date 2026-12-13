@@ -4,8 +4,8 @@ Title: Simulation Free Stochastic Mapping
 Version: 1.3
 Author: Diego Giovane Pasqualin, Marcos Barbeitos and Fabiano Silva
 Depends: R (>= 4.2.0)
-Imports: graphics, grDevices, methods, stats, utils, Rcpp (>= 1.0), ape (>= 5.3), phytools (>= 0.6), reshape2(>= 1.4), ggplot2(>= 3.2), parallel, seqinr (>= 3.6)
-Suggests: testthat (>= 2.3), knitr (>= 1.26), rmarkdown (>= 2.0)
+Imports: graphics, grDevices, methods, stats, utils, Rcpp (>= 1.1.1-1.1), ape (>= 5.7), phytools (>= 2.3-0), ggplot2 (>= 3.4.3), parallel
+Suggests: testthat (>= 3.3.0), knitr (>= 1.50), rmarkdown (>= 2.0)
 Maintainer: Diego Giovane Pasqualin <dpasqualin@gmail.com>
 Description: SFREEMAP is an analytical approach to obtain accurate, per-branch
     expectations of numbers of state transitions and dwelling times. It also
@@ -14,5 +14,5 @@ Description: SFREEMAP is an analytical approach to obtain accurate, per-branch
     topology (such as a consensus or MAP tree) provided by the user.
 License: GPL (>= 2)
 LazyData: true
-LinkingTo: Rcpp, RcppArmadillo (>= 0.9)
+LinkingTo: Rcpp (>= 1.1.1-1.1), RcppArmadillo (>= 0.9)
 VignetteBuilder: knitr
