@@ -68,12 +68,23 @@ sfreemap <- function(tree, tip_states, Q=NULL, type="standard", model="SYM", met
         stop('Unknown model ', model)
     }
 
-    if (all(inherits(prior, "list"), !inherits(Q, "list"))) {
-        stop("if 'prior' is a list 'Q' should be a list with of same size.")
+    # When estimating Q for nucleotide data the root probabilities are the base
+    # frequencies of the fitted model
+    if (all(type == "dna", is.null(Q), !is.character(prior))) {
+        stop("when 'type' is \"dna\", 'prior' can only be set if 'Q' is given.")
     }
 
     if (all(inherits(prior, "list"), inherits(Q, "list"), length(prior) != length(Q))) {
         stop("if 'prior' and 'Q' are lists, their number of elements must match.")
+    }
+
+    if (all(inherits(prior, "list"), inherits(tree, "multiPhylo"), length(prior) != length(tree))) {
+        stop("if 'prior' is a list and 'tree' is a 'multiPhylo' object, their number of elements must match.")
+    }
+
+    if (all(inherits(prior, "list"), inherits(tip_states, "matrix"))
+            && ncol(tip_states) > 1 && length(prior) != ncol(tip_states)) {
+        stop("if 'prior' is a list and 'tip_states' has multiple characters, their number must match.")
     }
 
     if (all(inherits(Q, "list"), inherits(tree, "multiPhylo"), length(Q) != length(tree))) {
@@ -118,6 +129,11 @@ sfreemap <- function(tree, tip_states, Q=NULL, type="standard", model="SYM", met
         if (parallel) {
             mtrees <- mclapply(1:times, call_multiple, tree, tip_states, Q
                                       , prior, mc.cores=mc.cores)
+            # mclapply doesn't stop on errors, it returns them as results
+            failed <- Filter(function(x) inherits(x, "try-error"), mtrees)
+            if (length(failed) > 0) {
+                stop(attr(failed[[1]], "condition"))
+            }
         } else {
             mtrees <- lapply(1:times, call_multiple, tree, tip_states, Q, prior)
         }
