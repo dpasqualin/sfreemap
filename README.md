@@ -10,8 +10,10 @@ Paper: https://bmcbioinformatics.biomedcentral.com/articles/10.1186/s12859-017-1
 
 ## Installation
 
+`sfreemap` needs R 4.1 or newer. It has been tested on every R release series from 4.1 to 4.6.
+
 First install R and dependencies according to your operating system (see below), then install
-the package from CRAN, github or source, as described in the following sections.
+the package from github or source, as described in the following sections.
 
 
 ##### Debian/Ubuntu
@@ -19,8 +21,12 @@ the package from CRAN, github or source, as described in the following sections.
 If you are using a Debian/Ubuntu based distribution, install the following packages.
 
 ```bash
-sudo apt-get install r-base-core libblas-dev liblapack-dev libmagick++-dev
+sudo apt-get install r-base r-base-dev
 ```
+
+`r-base-dev` brings the compilers and the BLAS/LAPACK headers needed to build the package.
+To get a newer version of R than the one your distribution provides, add the
+[CRAN repository](https://cloud.r-project.org/bin/linux/ubuntu/) first.
 
 ##### Windows
 
@@ -29,7 +35,7 @@ http://cran.r-project.org/bin/windows/Rtools/.
 
 ##### MAC OS
 
-You might need to install install Xcode command line tools:
+You might need to install Xcode command line tools:
 ```bash
 xcode-select --install
 ```
@@ -51,9 +57,16 @@ install_github('dpasqualin/sfreemap')
 
 If you don't want to install `devtools` you can also clone the repository and install it using R command line.
 You will need `git` installed on your system.
+
+First install the packages `sfreemap` depends on, from the R console:
+```R
+install.packages(c("Rcpp", "RcppArmadillo", "ape", "phytools", "phangorn", "reshape2", "ggplot2", "seqinr"))
 ```
+
+Then install `sfreemap` itself:
+```bash
 git clone https://github.com/dpasqualin/sfreemap.git
-R CMD build sfreemap && R CMD INSTALL sfreemap
+R CMD INSTALL sfreemap
 ```
 
 ## Documentation
@@ -76,8 +89,26 @@ browseVignettes("sfreemap")
 
 ## Development
 
-For development you are gonna need a few extra packages:
+For development you are going to need a few extra packages. On Debian/Ubuntu:
+```bash
+# libuv is needed to build testthat and rmarkdown, pandoc to build the vignette
+sudo apt-get install libuv1-dev pandoc
+# LaTeX packages, only needed for the PDF version of the vignette
+sudo apt-get install texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended lmodern
 ```
-# On Fedora libssl-dev might be called libssh2-devel, and on OS X might be just libssh2
-sudo apt-get install texlive-full zlib1g-dev libcurl4-openssl-dev libssl-dev
+
+And from the R console:
+```R
+install.packages(c("testthat", "knitr", "rmarkdown"))
+```
+
+To run the tests, install the package and then run `testthat.R`:
+```bash
+R CMD INSTALL .
+(cd tests && Rscript testthat.R)
+```
+
+To run all package checks, including building the vignette:
+```bash
+R CMD build . && R CMD check --no-manual sfreemap_*.tar.gz
 ```

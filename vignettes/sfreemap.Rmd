@@ -9,7 +9,7 @@ output:
     html_document:
         toc: true
         theme: spacelab
-        highligh: textmate
+        highlight: textmate
 vignette: >
   %\VignetteIndexEntry{Sfreemap}
   %\VignetteEngine{knitr::rmarkdown}
@@ -44,17 +44,13 @@ tool.
 
 # Installing *sfreemap*
 
-First make sure you have *libblas-dev* and *liblapack-dev* installed on your system.
+*sfreemap* needs R 4.1 or newer and a compiler toolchain. The README explains how
+to set these up on each operating system.
 
-To install the development version from github:
+To install the package from github:
 ```{r, eval=FALSE}
 library(devtools)
 install_github("dpasqualin/sfreemap")
-```
-
-The stable version can be installed from CRAN using:
-```{r, eval=FALSE}
-install.packages(sfreemap)
 ```
 
 Then, to load the package, use:
