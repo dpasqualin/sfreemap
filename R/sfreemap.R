@@ -20,16 +20,13 @@ sfreemap <- function(tree, tip_states, Q=NULL, type="standard", model="SYM", met
 
     # When running in parallel, choose how many cores do use.
     # default to all cores available on the machine
-    mc.cores <- detectCores()
+    mc.cores <- NULL
     if (hasArg(mc.cores)) {
         tmp <- list(...)$mc.cores
         # ignore things like NULL
         if (is.numeric(tmp)) {
             mc.cores <- tmp
         }
-    }
-    if (mc.cores == 1) {
-        parallel <- FALSE
     }
 
     # how many omp threads should be created?
@@ -110,23 +107,31 @@ sfreemap <- function(tree, tip_states, Q=NULL, type="standard", model="SYM", met
             prior <- prior[[idx]]
         }
 
+        # this is already one of the parallel processes, so don't start others
+        extra <- list(...)
+        extra$parallel <- FALSE
+
         params <- list(
-            "tree" <- tree
-            , "tip_states" <- tip_states
+            "tree" = tree
+            , "tip_states" = tip_states
             , "Q" = Q
             , "prior" = prior
             , "model" = model
             , "type" = type
             , "method" = method
-            , "..." = ...
         )
 
-        return (do.call(sfreemap, params))
+        return (do.call(sfreemap, c(params, extra)))
     }
 
     # helper to decide whether to call 'call_multiple' in serial or parallel
-    serial_or_parallel <- function(times, tree, tip_states, Q, prior) {
-        if (parallel) {
+    #   copies  which of the results to return, and how many times
+    serial_or_parallel <- function(times, tree, tip_states, Q, prior, copies=1:times) {
+        # detectCores() starts a process, so only call it when it is needed
+        if (parallel && is.null(mc.cores)) {
+            mc.cores <- detectCores()
+        }
+        if (parallel && mc.cores > 1) {
             mtrees <- mclapply(1:times, call_multiple, tree, tip_states, Q
                                       , prior, mc.cores=mc.cores)
             # mclapply doesn't stop on errors, it returns them as results
@@ -137,7 +142,7 @@ sfreemap <- function(tree, tip_states, Q=NULL, type="standard", model="SYM", met
         } else {
             mtrees <- lapply(1:times, call_multiple, tree, tip_states, Q, prior)
         }
-        return (fix_return(mtrees))
+        return (fix_return(mtrees[copies]))
     }
 
     # with some combination of parameters we might have a list of multiPhylo
@@ -176,7 +181,15 @@ sfreemap <- function(tree, tip_states, Q=NULL, type="standard", model="SYM", met
     } else if (all(inherits(tip_states, "matrix"), ncol(tip_states) > 1)) {
         # if single tree but multiple tip_states (dna type), call sfreemap
         # for each set of tip label
-        return(serial_or_parallel(ncol(tip_states), tree, tip_states, Q, prior))
+        if (type == "standard" && method == "mcmc") {
+            # results are random, so they are different even for equal characters
+            return(serial_or_parallel(ncol(tip_states), tree, tip_states, Q, prior))
+        }
+        # alignments have many equal characters, so map each one only once
+        characters <- apply(tip_states, 2, paste, collapse="\r")
+        first <- which(!duplicated(characters))
+        return(serial_or_parallel(length(first), tree, tip_states[,first,drop=FALSE], Q, prior
+                                  , copies=match(characters, characters[first])))
     } else if (!is.rooted(tree)) {
         # all trees must be rooted
         stop("'tree' must be rooted. If it is, but more than two branches start at the root, "

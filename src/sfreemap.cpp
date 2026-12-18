@@ -16,6 +16,23 @@ arma::cube array_to_cube(NumericVector v, int x, int y, int z) {
     return cube_array;
 }
 
+// C = A * B, for square matrices. They are so small here, usually up to 10x10, that
+// calling BLAS takes longer than the calculation.
+void multiply(const arma::mat& A, const arma::mat& B, arma::mat& C) {
+    const int n = A.n_rows;
+    C.zeros();
+    for (int j=0; j<n; j++) {
+        double* c = C.colptr(j);
+        for (int k=0; k<n; k++) {
+            const double* a = A.colptr(k);
+            const double b = B.at(k,j);
+            for (int i=0; i<n; i++) {
+                c[i] += a[i] * b;
+            }
+        }
+    }
+}
+
 // exp(A), where A has no negative values outside of the diagonal, which is always
 // true for rate matrices.
 //
@@ -44,14 +61,28 @@ arma::mat exp_rates(arma::mat A) {
     // the norm is at most 1, so what is left out is smaller than 1/19! ~ 1e-17
     arma::mat term(A.n_rows, A.n_rows, arma::fill::eye);
     arma::mat ret = term;
+    arma::mat product(A.n_rows, A.n_rows);
+    // Armadillo has its own code for matrices up to 4x4, faster than multiply(), but
+    // it uses BLAS for the others
+    bool tiny = A.n_rows <= 4;
     for (int i=1; i<=18; i++) {
-        term = term * A / i;
+        if (tiny) {
+            term = term * A / i;
+        } else {
+            multiply(term, A, product);
+            term = product / i;
+        }
         ret += term;
     }
     ret *= std::exp(-c * scale);
 
     for (int i=0; i<k; i++) {
-        ret = ret * ret;
+        if (tiny) {
+            ret = ret * ret;
+        } else {
+            multiply(ret, ret, product);
+            ret.swap(product);
+        }
     }
 
     return ret;
@@ -72,6 +103,85 @@ arma::cube transition_probabilities(arma::mat Q, arma::vec edges, int omp) {
     }
 
     return P;
+}
+
+// Log-likelihood of the states at the tips given the rate matrix Q.
+//   edge, edge_length   branches of the tree, where children come before their
+//                       parents and siblings are next to each other
+//   states              one row for each tip and one column for each state
+//   prior               weight of each state at the root, or empty to ignore it
+// [[Rcpp::depends("RcppArmadillo")]]
+// [[Rcpp::export]]
+double log_likelihood(arma::mat Q, const arma::imat& edge, const arma::vec& edge_length
+                      , const arma::mat& states, int n_nodes, const arma::vec& prior
+                      , int omp)
+{
+    int n = Q.n_rows;
+    int n_edges = edge.n_rows;
+    int n_tips = states.n_rows;
+    arma::cube tp = transition_probabilities(Q, edge_length, omp);
+
+    // one column for each node, so the states of a node are together in memory
+    arma::mat liks(n, n_nodes, arma::fill::zeros);
+    liks.head_cols(n_tips) = states.t();
+
+    std::vector<double> x(n), y(n);
+    // log-likelihood added by each node
+    std::vector<double> node_logL(n_nodes, 0.0);
+
+    for (int first=0, last; first<n_edges; first=last) {
+        int node = edge(first,0) - 1; // nodes start at 1 in R...
+        last = first;
+        while (last < n_edges && edge(last,0) == edge(first,0)) {
+            last++;
+        }
+
+        std::fill(x.begin(), x.end(), 1.0);
+        for (int e=first; e<last; e++) {
+            const double* P = tp.slice_memptr(e);
+            const double* child = liks.colptr(edge(e,1) - 1);
+
+            std::fill(y.begin(), y.end(), 0.0);
+            for (int j=0; j<n; j++) {
+                for (int i=0; i<n; i++) {
+                    y[i] += P[i + j*n] * child[j];
+                }
+            }
+            for (int i=0; i<n; i++) {
+                x[i] *= y[i];
+            }
+
+            // from time to time, so it never gets too close to zero. Only once
+            // for nodes with two children
+            if ((e - first) % 2 == 1 || e == last-1) {
+                // long double is what sum() uses in R
+                long double sum = 0;
+                for (int i=0; i<n; i++) {
+                    sum += x[i];
+                }
+                double total = sum;
+                for (int i=0; i<n; i++) {
+                    x[i] /= total;
+                }
+                node_logL[node] += std::log(total);
+            }
+        }
+        std::copy(x.begin(), x.end(), liks.colptr(node));
+    }
+
+    if (prior.n_elem > 0) {
+        long double sum = 0;
+        for (int i=0; i<n; i++) {
+            sum += liks(i,n_tips) * prior(i);
+        }
+        node_logL[n_tips] += std::log((double) sum);
+    }
+
+    long double logL = 0;
+    for (int node=n_tips; node<n_nodes; node++) {
+        logL += node_logL[node];
+    }
+    return logL;
 }
 
 // Only the proportions between the likelihoods of each state matter. Dividing them

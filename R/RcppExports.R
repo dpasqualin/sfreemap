@@ -5,6 +5,10 @@ transition_probabilities <- function(Q, edges, omp) {
     .Call('_sfreemap_transition_probabilities', PACKAGE = 'sfreemap', Q, edges, omp)
 }
 
+log_likelihood <- function(Q, edge, edge_length, states, n_nodes, prior, omp) {
+    .Call('_sfreemap_log_likelihood', PACKAGE = 'sfreemap', Q, edge, edge_length, states, n_nodes, prior, omp)
+}
+
 posterior_moments <- function(Q, tree, fl, omp) {
     .Call('_sfreemap_posterior_moments', PACKAGE = 'sfreemap', Q, tree, fl, omp)
 }

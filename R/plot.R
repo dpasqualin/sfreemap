@@ -259,13 +259,8 @@ get_state_data <- function(node, state, conf_level, ticks, na.rm=TRUE) {
 }
 
 gen_group <- function(data, ticks) {
-	group <- table(findInterval(data, ticks), useNA='always')
-	# make sure we have all possible groups
-	ng <- names(group)
-	res <- sapply(1:length(ticks), function(x) {
-		return (ifelse(x %in% ng, group[[as.character(x)]], 0))
-	})
-	res <- c(res, tail(group,1)) # add na again...
+	group <- findInterval(data, ticks)
+	res <- c(tabulate(group, length(ticks)), sum(is.na(group)))
 	names(res) <- c(ticks, 'NA')
 	return(res)
 }
@@ -289,6 +284,10 @@ get_max_percent <- function(prob, limit) {
 				res$conf_level <- max_percent <- percent
 				res$prob_idx <- interval
 			}
+		}
+		# the next intervals are all longer
+		if (min_interval < Inf) {
+			break
 		}
 	}
 	return(res)

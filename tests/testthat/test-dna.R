@@ -111,6 +111,18 @@ test_that('upper case and matrices with one column are accepted', {
     expect_same_maps(map(sfreemap.primates.dna.tips[,9,drop=FALSE]), sm)
 })
 
+test_that('repeated characters have the same results as when they are mapped alone', {
+    sites <- c(9, 20, 9, 408, 20, 9)
+    for (parallel in c(FALSE, TRUE)) {
+        sm <- suppressWarnings(sfreemap(tree, sfreemap.primates.dna.tips[,sites], type='dna', model='JC'
+                                        , parallel=parallel))
+        expect_equal(length(sm), length(sites))
+        for (i in seq_along(sites)) {
+            expect_same_maps(sm[[i]], map_quietly(site(sites[i]), model='JC'))
+        }
+    }
+})
+
 test_that('polytomies and large trees work', {
     set.seed(1)
     large <- ape::rtree(2000)

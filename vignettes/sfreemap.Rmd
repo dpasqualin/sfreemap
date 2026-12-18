@@ -176,8 +176,7 @@ data <- sfreemap(trees, sfreemap.corals.tips, parallel=FALSE)
 
 Now we will run the function below, which analysis mapping results on all trees, creating
 an object with the dwelling times and the number of transitions for every node
-of every tree. It tries to match nodes using function *matchNodes* from *phytools*
-packages, which consider two nodes to be the same when they share the same taxa.
+of every tree. Two nodes are considered to be the same when they share the same taxa.
 If you haven't rescaled the trees before but want to do it now, just pass on
 *scale.trees=1* (or any other value) to the function below.
 

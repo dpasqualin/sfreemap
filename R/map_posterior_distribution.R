@@ -18,66 +18,51 @@ map_posterior_distribution <- function(base_tree, trees, scale.branches=TRUE, sc
         , mr = array(NA, result_lmt_dim, dimnames=list(tree_names, transitions))
     )
 
-    # correspondent nodes of base_tree in tree
-    # NA when there is no correspondence
-    mymatch <- function(tree) {
+    base_clades <- clades(base_tree, base_tree$tip.label)
+
+    # values of one tree, as matrices with one row for each node in all_nodes. They
+    # are NA when there is no correspondent node in the tree.
+    get_values <- function(tree) {
 
         if (is.numeric(scale.trees)) {
             tree <- rescale(tree, scale.trees)
         }
 
-        # match of internal nodes
-        internal <- matchNodes(base_tree, tree, method='descendants')
+        # correspondent nodes of base_tree in tree, tips first
+        internal <- match_clades(base_clades, clades(tree, base_tree$tip.label))
+        nodes <- c(match(base_tree$tip.label, tree$tip.label)
+                   , length(tree$tip.label) + internal)
 
-        # match of tips
-        ta <- base_tree$tip.label
-        tb <- tree$tip.label
-        tips <- cbind(seq_along(ta), match(ta, tb))
+        # branches that end on these nodes
+        edges <- match(nodes[all_nodes], tree$edge[,2])
 
-        # concatenate internal and tip nodes
-        match <- rbind(internal, tips)
-
-        # this names are useful to index the match vector by starting node
-        rownames(match) <- match[,1]
-        colnames(match) <- c('base_tree', 'me')
-
-        tree[['match']] <- match
-
-        return(tree)
+        values <- list(emr = tree$mapped.edge[edges,,drop=FALSE])
+        if (!is.null(tree$mapped.edge.lmt)) {
+            values$lmt <- tree$mapped.edge.lmt[edges,,drop=FALSE]
+            values$mr <- values$lmt / tree$edge.length[edges]
+        }
+        return (values)
     }
 
-    prev_class <- class(trees)
     if (isTRUE(parallel) && support_parallel_mode()) {
-        trees <- mclapply(trees, mymatch, mc.cores=detectCores())
+        values <- mclapply(trees, get_values, mc.cores=detectCores())
     } else {
-        trees <- lapply(trees, mymatch)
+        values <- lapply(trees, get_values)
     }
-    class(trees) <- prev_class
 
-    for (node in all_nodes) {
-        tree_number <- 1 # index for result
-        for (tree in trees) {
-            # correspondent node
-            cn <- tree$match[as.character(node),2]
-            # get branch that ends on cn
-            edge <- which(tree$edge[,2]==cn)
-
-            if (!is.na(cn)) {
-                # add dwelling times data
-                emr <- tree$mapped.edge[edge,]
-                result$emr[tree_number,,node] <- emr
-
-                if (!is.null(tree$mapped.edge.lmt)) {
-                    # add number of transitions
-                    lmt <- tree$mapped.edge.lmt[edge,]
-                    result$lmt[tree_number,,node] <- lmt
-
-                    # add mutation rate
-                    mr <- lmt/tree$edge.length[edge]
-                    result$mr[tree_number,,node] <- mr
-                }
+    for (type in c('emr', 'lmt', 'mr')) {
+        n_columns <- dim(result[[type]])[2]
+        for (i in seq_along(values)) {
+            x <- values[[i]][[type]]
+            # there are no transitions in trees that are not from sfreemap
+            if (is.null(x) || n_columns == 0) {
+                next
             }
-            tree_number <- tree_number + 1 # index for result
+            if (ncol(x) != n_columns) {
+                stop("tree ", i, " doesn't have the same states and transitions as 'base_tree'."
+                     , call.=FALSE)
+            }
+            result[[type]][i,,all_nodes] <- t(x)
         }
     }
 
@@ -86,4 +71,32 @@ map_posterior_distribution <- function(base_tree, trees, scale.branches=TRUE, sc
     }
 
     return(result)
+}
+
+# For each of the base_clades, the position of the same one in tree_clades, or NA. Nodes
+# with a single child have the same tips as the child, so use the last one, which is
+# what matchNodes() from phytools does.
+match_clades <- function(base_clades, tree_clades) {
+    return (length(tree_clades) + 1 - match(base_clades, rev(tree_clades)))
+}
+
+# For each internal node, a string that identifies the tips that descend from it. Two
+# nodes have the same string when they have the same tips.
+#   labels  names of the tips, used to number them. The ones that are not here are
+#           all the same, so nodes that have them should not be compared.
+clades <- function(tree, labels) {
+    n_tips <- length(tree$tip.label)
+    tips <- vector("list", n_tips + tree$Nnode)
+    tips[1:n_tips] <- match(tree$tip.label, labels)
+
+    # children come before their parents
+    edge <- tree$edge[reorder.phylo(tree, "postorder", index.only=TRUE),,drop=FALSE]
+    for (e in seq_len(nrow(edge))) {
+        parent <- edge[e,1]
+        tips[[parent]] <- c(tips[[parent]], tips[[edge[e,2]]])
+    }
+
+    return (vapply(tips[-(1:n_tips)], function(x) {
+        paste(sort(unique(x), na.last=TRUE), collapse=",")
+    }, ""))
 }

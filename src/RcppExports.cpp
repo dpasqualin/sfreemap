@@ -24,6 +24,23 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// log_likelihood
+double log_likelihood(arma::mat Q, const arma::imat& edge, const arma::vec& edge_length, const arma::mat& states, int n_nodes, const arma::vec& prior, int omp);
+RcppExport SEXP _sfreemap_log_likelihood(SEXP QSEXP, SEXP edgeSEXP, SEXP edge_lengthSEXP, SEXP statesSEXP, SEXP n_nodesSEXP, SEXP priorSEXP, SEXP ompSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< arma::mat >::type Q(QSEXP);
+    Rcpp::traits::input_parameter< const arma::imat& >::type edge(edgeSEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type edge_length(edge_lengthSEXP);
+    Rcpp::traits::input_parameter< const arma::mat& >::type states(statesSEXP);
+    Rcpp::traits::input_parameter< int >::type n_nodes(n_nodesSEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type prior(priorSEXP);
+    Rcpp::traits::input_parameter< int >::type omp(ompSEXP);
+    rcpp_result_gen = Rcpp::wrap(log_likelihood(Q, edge, edge_length, states, n_nodes, prior, omp));
+    return rcpp_result_gen;
+END_RCPP
+}
 // posterior_moments
 arma::cube posterior_moments(arma::mat Q, List tree, List fl, int omp);
 RcppExport SEXP _sfreemap_posterior_moments(SEXP QSEXP, SEXP treeSEXP, SEXP flSEXP, SEXP ompSEXP) {
@@ -55,6 +72,7 @@ END_RCPP
 
 static const R_CallMethodDef CallEntries[] = {
     {"_sfreemap_transition_probabilities", (DL_FUNC) &_sfreemap_transition_probabilities, 3},
+    {"_sfreemap_log_likelihood", (DL_FUNC) &_sfreemap_log_likelihood, 7},
     {"_sfreemap_posterior_moments", (DL_FUNC) &_sfreemap_posterior_moments, 4},
     {"_sfreemap_fractional_likelihoods", (DL_FUNC) &_sfreemap_fractional_likelihoods, 4},
     {NULL, NULL, 0}

@@ -46,15 +46,13 @@ read_tips <- function(file, character=1, sep="\t") {
     possible_states <- paste(taxa_state, collapse='')
     possible_states <- unique(strsplit(possible_states, split='')[[1]])
 
-    # check whether the taxon is in state
-    taxon_in_state <- Vectorize(function(taxon, state) {
-        res <- if (grepl(state, taxa_state[taxon])) 1 else 0
-        return (res)
-    })
-
-    res <- outer(taxa_labels, possible_states, taxon_in_state)
-    rownames(res) <- taxa_labels
-    colnames(res) <- possible_states
+    # check whether each taxon is in each state. States can be symbols that have a
+    # meaning in regular expressions, like "?"
+    res <- matrix(0, length(taxa_labels), length(possible_states)
+                  , dimnames=list(taxa_labels, possible_states))
+    for (state in possible_states) {
+        res[grepl(state, taxa_state[taxa_labels], fixed=TRUE),state] <- 1
+    }
 
     return (res)
 }
