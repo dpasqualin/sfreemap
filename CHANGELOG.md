@@ -20,6 +20,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - `read_tips` returned wrong states, or an error, when one of them is a symbol like `?`, `.` or `(`. It is
   also much faster for files with many taxa. ([#36])
+- The title of `plot_distribution_chart` was always "Posterior Distribution of Branch Lengths". Now it says
+  what is in the chart: dwelling times, state transitions or mutation rates. ([#38])
+- The vignette had wrong percentages in the explanation of the dwelling times of a branch. ([#38])
 
 ## [1.4] - 2026-12-13
 
@@ -151,3 +154,4 @@ the first item under "Fixed" below.
 [#30]: https://github.com/dpasqualin/sfreemap/pull/30
 [#33]: https://github.com/dpasqualin/sfreemap/pull/33
 [#36]: https://github.com/dpasqualin/sfreemap/pull/36
+[#38]: https://github.com/dpasqualin/sfreemap/pull/38

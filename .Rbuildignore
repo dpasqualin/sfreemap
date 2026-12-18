@@ -12,3 +12,4 @@ visual_test
 ^cran-comments.md$
 ^doc$
 ^Meta$
+^man/figures$
