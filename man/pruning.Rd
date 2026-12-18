@@ -4,6 +4,16 @@
 \usage{
 pruning(t1, t2, reroot=NULL)
 }
+\examples{
+t1 <- ape::read.tree(text='(((a:1,b:1):1,c:2):1,(d:1,e:1):2);')
+t2 <- ape::read.tree(text='((a:1,b:1):1,(c:1,d:1):1);')
+
+# only e is not in t2
+pruning(t1, t2)
+
+# use d as the outgroup
+pruning(t1, t2, reroot='d')
+}
 \arguments{
     \item{t1}{The tree to be prunned (\code{phylo} object.}
     \item{t2}{The base tree (\code{phylo} object.)}

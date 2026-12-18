@@ -26,7 +26,10 @@ The method implemented is based on an article written by Vladimir Minin and Marc
 Maintainer: \packageMaintainer{sfreemap}
 }
 \references{
-Vladimir N Minin e Marc A Suchard. Fast, accurate and simulation-free stochastic mapping. Philosophical Transactions of the Royal Society B: Biological Sciences, 363(1512):3985-3995, 2008.
+Diego Pasqualin, Marcos Barbeitos and Fabiano Silva. SFREEMAP - A simulation-free tool for
+stochastic mapping. BMC Bioinformatics, 18:123, 2017. \doi{10.1186/s12859-017-1554-7}
+
+Vladimir N Minin and Marc A Suchard. Fast, accurate and simulation-free stochastic mapping. Philosophical Transactions of the Royal Society B: Biological Sciences, 363(1512):3985-3995, 2008. \doi{10.1098/rstb.2008.0176}
 }
 \keyword{ package }
 %\seealso{

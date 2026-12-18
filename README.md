@@ -118,8 +118,16 @@ plot_distribution_chart(mpd, 89, type = "emr")
 In 95% of the trees, this branch spent between 55% and 85% of its time as `colonial`. The darker bars
 mark that interval for each state.
 
-When given several trees, `sfreemap` uses all the cores of your machine. Use `parallel = FALSE` to
-turn this off. Running in parallel is not supported on Windows.
+When given several trees, `sfreemap` uses 2 cores. Use `mc.cores` to pick another number, or
+`parallel = FALSE` to not run in parallel, which is not supported on Windows:
+
+```r
+# For a single call
+maps <- sfreemap(sfreemap.corals.trees, sfreemap.corals.tips, mc.cores = 8)
+
+# For the whole session, here with all the cores of your machine
+options(mc.cores = parallel::detectCores())
+```
 
 ### Using your own data
 

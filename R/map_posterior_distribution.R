@@ -1,4 +1,5 @@
-map_posterior_distribution <- function(base_tree, trees, scale.branches=TRUE, scale.trees=FALSE, parallel=TRUE) {
+map_posterior_distribution <- function(base_tree, trees, scale.branches=TRUE, scale.trees=FALSE
+                                       , parallel=TRUE, mc.cores=getOption("mc.cores", 2L)) {
 
     # all but the root node
     all_nodes <- unique(base_tree$edge[,2])
@@ -45,7 +46,7 @@ map_posterior_distribution <- function(base_tree, trees, scale.branches=TRUE, sc
     }
 
     if (isTRUE(parallel) && support_parallel_mode()) {
-        values <- mclapply(trees, get_values, mc.cores=detectCores())
+        values <- mclapply(trees, get_values, mc.cores=mc.cores)
     } else {
         values <- lapply(trees, get_values)
     }

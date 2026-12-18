@@ -6,7 +6,7 @@ plot_distribution_tree(map, state='all', type='emr', conf_level=95, number_of_ti
                     , tip_states=NULL, cex=0.9, ftype="i", lwd=3, tip.label=NULL)
 }
 \examples{
-sm <- sfreemap(sfreemap.corals.trees, sfreemap.corals.tips, parallel=FALSE)
+sm <- sfreemap(sfreemap.corals.trees[1:100], sfreemap.corals.tips, parallel=FALSE)
 map <- map_posterior_distribution(sm[[1]], sm, parallel=FALSE)
 tree <- plot_distribution_tree(map, state='colonial', tip_states=sfreemap.corals.tips)
 }

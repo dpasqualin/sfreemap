@@ -4,6 +4,10 @@
 \usage{
 describe.sfreemap(tree, ...)
 }
+\examples{
+tree <- sfreemap(sfreemap.corals.trees[[1]], sfreemap.corals.tips)
+describe.sfreemap(tree)
+}
 \arguments{
     \item{tree}{A result of a sfreemap execution, can be of types \code{phylo} or \code{multiPhylo}}
     \item{...}{Other arguments}

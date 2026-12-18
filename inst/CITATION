@@ -1,0 +1,12 @@
+bibentry(
+    bibtype = "Article",
+    title = "SFREEMAP - A simulation-free tool for stochastic mapping",
+    author = c(person("Diego", "Pasqualin"),
+               person("Marcos", "Barbeitos"),
+               person("Fabiano", "Silva")),
+    journal = "BMC Bioinformatics",
+    year = "2017",
+    volume = "18",
+    pages = "123",
+    doi = "10.1186/s12859-017-1554-7"
+)

@@ -4,6 +4,30 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+
+- `map_posterior_distribution` and `rescale` have the argument `mc.cores`, the number of cores to use
+  when running in parallel. ([#40])
+- `citation("sfreemap")` shows the paper to cite. ([#40])
+- Examples in the manual of all the functions. ([#40])
+
+### Changed
+
+- **Only 2 cores are used by default**, instead of all of them. This is the usual default in R, and also
+  the limit for the checks that CRAN runs. To use more, set `mc.cores` in each call or
+  `options(mc.cores = parallel::detectCores())` for the whole session. ([#40])
+- The class of the objects returned by `correlation` is now `sfreemap_correlation`, because `nlme` has
+  a class called `correlation`. `plot` and `+` work as before, but `plot.correlation` can't be called
+  directly anymore, and objects saved by older versions have to be created again. ([#40])
+- The authors of the code adapted from `phytools`, `ape` and `phangorn` are listed as contributors. ([#40])
+
+### Fixed
+
+- Loading `sfreemap` replaced the function that prints the correlation structures of `nlme`. ([#40])
+- The manual of `sfreemap` had the wrong name and default value for `n_simulation`. ([#40])
+
 ## [1.5] - 2026-12-18
 
 ### Changed
@@ -142,6 +166,7 @@ the first item under "Fixed" below.
 
 - Instructions to install the package from CRAN, where it is not available. ([#26])
 
+[Unreleased]: https://github.com/dpasqualin/sfreemap/compare/v1.5...HEAD
 [1.5]: https://github.com/dpasqualin/sfreemap/compare/v1.4...v1.5
 [1.4]: https://github.com/dpasqualin/sfreemap/compare/v1.3...v1.4
 [1.3]: https://github.com/dpasqualin/sfreemap/compare/v1.2...v1.3
@@ -156,3 +181,4 @@ the first item under "Fixed" below.
 [#33]: https://github.com/dpasqualin/sfreemap/pull/33
 [#36]: https://github.com/dpasqualin/sfreemap/pull/36
 [#38]: https://github.com/dpasqualin/sfreemap/pull/38
+[#40]: https://github.com/dpasqualin/sfreemap/pull/40
