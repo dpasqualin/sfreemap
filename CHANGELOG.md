@@ -15,8 +15,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- **Only 2 cores are used by default**, instead of all of them, as CRAN requires. To use more, set
-  `mc.cores` in each call or `options(mc.cores = parallel::detectCores())` for the whole session. ([#40])
+- **Only 2 cores are used by default**, instead of all of them. This is the usual default in R, and also
+  the limit for the checks that CRAN runs. To use more, set `mc.cores` in each call or
+  `options(mc.cores = parallel::detectCores())` for the whole session. ([#40])
 - The class of the objects returned by `correlation` is now `sfreemap_correlation`, because `nlme` has
   a class called `correlation`. `plot` and `+` work as before, but `plot.correlation` can't be called
   directly anymore, and objects saved by older versions have to be created again. ([#40])

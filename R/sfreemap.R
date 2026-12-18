@@ -18,8 +18,8 @@ sfreemap <- function(tree, tip_states, Q=NULL, type="standard", model="SYM", met
         parallel <- support_parallel_mode()
     }
 
-    # When running in parallel, choose how many cores to use. CRAN doesn't allow
-    # packages to use more than two by default.
+    # When running in parallel, choose how many cores to use. The default is the
+    # same as in mclapply, and CRAN doesn't allow more than two in its checks.
     mc.cores <- getOption("mc.cores", 2L)
     if (hasArg(mc.cores)) {
         tmp <- list(...)$mc.cores
