@@ -52,21 +52,23 @@ plot_distribution_chart <- function(map, nodes=NULL, trees=NULL, states=NULL, co
 	bpp <- 100-data$final_na_percent
 
 	# graph config
-	title <- "Posterior Distribution of Branch Lengths"
 	subtitle <- paste("Branch posterior probability: ", bpp, "%", sep="")
 	ylabel <- "Probability"
 	x <- ticks
     # label angle
     angle <- 0
 	if (type == 'emr') {
+		title <- "Posterior Distribution of Dwelling Times"
 		xlabel <- "Dwelling time (% of branch length)"
 		# shift bars do it fits within intervals
         x <- x + 2.5
 	} else if (type == 'lmt') {
 		angle <- 90
+		title <- "Posterior Distribution of State Transitions"
 		xlabel <- "Expected number of state transitions"
 	} else if (type == 'mr') {
         angle <- 90
+        title <- "Posterior Distribution of Mutation Rates"
         xlabel <- "Mutation rate"
     }
 

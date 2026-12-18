@@ -29,6 +29,20 @@ test_that ('plot_distribution_chart draws all types without warnings', {
     }
 })
 
+test_that ('the title of plot_distribution_chart says what is in the chart', {
+
+    sm <- map_corals(2)
+    map <- map_posterior_distribution(sm[[1]], sm, parallel=FALSE)
+
+    titles <- c(emr='Dwelling Times', lmt='State Transitions', mr='Mutation Rates')
+    for (type in names(titles)) {
+        title <- plot_distribution_chart(map, type=type)$labels$title
+        expect_match(paste(deparse(title), collapse='')
+                     , paste('Posterior Distribution of', titles[[type]])
+                     , fixed=TRUE)
+    }
+})
+
 test_that ('plot.correlation draws without warnings', {
 
     sm <- map_corals(2)
