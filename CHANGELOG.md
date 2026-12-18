@@ -4,7 +4,7 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [1.6] - 2026-12-18
 
 ### Added
 
@@ -166,7 +166,7 @@ the first item under "Fixed" below.
 
 - Instructions to install the package from CRAN, where it is not available. ([#26])
 
-[Unreleased]: https://github.com/dpasqualin/sfreemap/compare/v1.5...HEAD
+[1.6]: https://github.com/dpasqualin/sfreemap/compare/v1.5...v1.6
 [1.5]: https://github.com/dpasqualin/sfreemap/compare/v1.4...v1.5
 [1.4]: https://github.com/dpasqualin/sfreemap/compare/v1.3...v1.4
 [1.3]: https://github.com/dpasqualin/sfreemap/compare/v1.2...v1.3

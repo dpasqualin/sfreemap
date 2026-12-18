@@ -1,7 +1,7 @@
 Package: sfreemap
 Type: Package
 Title: Simulation Free Stochastic Mapping
-Version: 1.5
+Version: 1.6
 Authors@R: c(
     person(c("Diego", "Giovane"), "Pasqualin", role = c("aut", "cre"),
            email = "dpasqualin@gmail.com"),
