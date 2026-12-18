@@ -9,17 +9,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - `sfreemap` is faster, with the same results: about 5 times when estimating `Q` for standard data, 3 times
-  for nucleotides and 4 times with `method = "mcmc"`.
+  for nucleotides and 4 times with `method = "mcmc"`. ([#36])
 - Characters that are equal, which are common in alignments, are mapped only once. When running with
-  `parallel = FALSE`, warnings about them are also given only once.
-- `map_posterior_distribution` is about 10 times faster.
+  `parallel = FALSE`, warnings about them are also given only once. ([#36])
+- `map_posterior_distribution` is about 10 times faster. ([#36])
 - `map_posterior_distribution` stops with an error when the trees don't have the same number of states or
-  transitions as `base_tree`. Before, values could be silently repeated.
+  transitions as `base_tree`. Before, values could be silently repeated. ([#36])
 
 ### Fixed
 
 - `read_tips` returned wrong states, or an error, when one of them is a symbol like `?`, `.` or `(`. It is
-  also much faster for files with many taxa.
+  also much faster for files with many taxa. ([#36])
 
 ## [1.4] - 2026-12-13
 
@@ -150,3 +150,4 @@ the first item under "Fixed" below.
 [#29]: https://github.com/dpasqualin/sfreemap/pull/29
 [#30]: https://github.com/dpasqualin/sfreemap/pull/30
 [#33]: https://github.com/dpasqualin/sfreemap/pull/33
+[#36]: https://github.com/dpasqualin/sfreemap/pull/36
