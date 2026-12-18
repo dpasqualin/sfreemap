@@ -57,8 +57,10 @@ Q_mcmc <- function(tree, states, prior, model, gamma_prior, tol, burn_in, sample
 # PHYTOOLS
 # get pars
 # written by Liam J. Revell 2013
-getPars<-function(tree,xx,model,Q,tol,omp=1){
-    XX<-apeAce(tree,xx,model,omp,fixedQ=Q)
+#   logL    function returned by tree_likelihood. Give it when calling this many
+#           times for the same tree and states, so it is created only once
+getPars<-function(tree,xx,model,Q,tol,omp=1,logL=NULL){
+    XX<-apeAce(tree,xx,model,omp,fixedQ=Q,logL=logL)
     m<-ncol(xx)
     II<-XX$index.matrix
     lvls<-XX$states
@@ -91,7 +93,7 @@ statdist <- function(Q){
 
 # function for conditional likelihoods at nodes, from ace(...,type="discrete")
 # modified (only very slightly) from E. Paradis et al. 2013
-apeAce <- function(tree,x,model,omp,fixedQ=NULL){
+apeAce <- function(tree,x,model,omp,fixedQ=NULL,logL=NULL){
     ip<-0.1
     if(is.matrix(x)){
         x<-x[tree$tip.label,,drop=FALSE]
@@ -138,7 +140,7 @@ apeAce <- function(tree,x,model,omp,fixedQ=NULL){
     rate[tmp]<-0
     rate[rate==0]<-np+1
     if(!is.matrix(x)) x<-1*outer(x,1:nl,"==")
-    logL<-tree_likelihood(tree,x,omp)
+    if(is.null(logL)) logL<-tree_likelihood(tree,x,omp)
 
     dev<-function(p,fixedQ=NULL){
         if(any(is.nan(p))||any(is.infinite(p))) return(1e+50)
@@ -161,7 +163,7 @@ apeAce <- function(tree,x,model,omp,fixedQ=NULL){
         out<-dev(rep(ip,length.out=np),fixedQ=Q)
         obj<-list()
         obj$loglik<--out/2
-        obj$rates<-fixedQ[sapply(1:np,function(x,y) which(x==y),index.matrix)]
+        obj$rates<-fixedQ[match(1:np,index.matrix)]
         obj$index.matrix<-index.matrix
         obj$states<-lvls
     }
@@ -201,17 +203,18 @@ mcmcQ<-function(tree,xx,model,tol,m,burnin,samplefreq,nsim,vQ,prior,omp){
         rate<-model
         np<-max(rate)
     }
+    logL<-tree_likelihood(tree,xx[tree$tip.label,,drop=FALSE],omp)
     # burn-in
     p<-rgamma(np,prior$alpha,prior$beta)
     Q<-matrix(p[rate],m,m)
     diag(Q)<--rowSums(Q,na.rm=TRUE)
-    yy<-getPars(tree,xx,model,Q,tol,omp)
+    yy<-getPars(tree,xx,model,Q,tol,omp,logL)
     #cat("Running MCMC burn-in. Please wait....\n")
     for(i in 1:burnin){
         pp<-update(p)
         Qp<-matrix(pp[rate],m,m)
         diag(Qp)<--rowSums(Qp,na.rm=TRUE)
-        zz<-getPars(tree,xx,model,Qp,tol,omp)
+        zz<-getPars(tree,xx,model,Qp,tol,omp,logL)
         p.odds<-exp(zz$loglik+sum(dgamma(pp,prior$alpha,prior$beta,log=TRUE))-
             yy$loglik-sum(dgamma(p,prior$alpha,prior$beta,log=TRUE)))
         if(p.odds>=runif(n=1)){
@@ -226,7 +229,7 @@ mcmcQ<-function(tree,xx,model,tol,m,burnin,samplefreq,nsim,vQ,prior,omp){
         pp<-update(p)
         Qp<-matrix(pp[rate],m,m)
         diag(Qp)<--rowSums(Qp,na.rm=TRUE)
-        zz<-getPars(tree,xx,model,Qp,tol,omp)
+        zz<-getPars(tree,xx,model,Qp,tol,omp,logL)
         p.odds<-exp(zz$loglik+sum(dgamma(pp,prior$alpha,prior$beta,log=TRUE))-
             yy$loglik-sum(dgamma(p,prior$alpha,prior$beta,log=TRUE)))
         if(p.odds>=runif(n=1)){
@@ -236,7 +239,7 @@ mcmcQ<-function(tree,xx,model,tol,m,burnin,samplefreq,nsim,vQ,prior,omp){
         if(i%%samplefreq==0){
             Qi<-matrix(p[rate],m,m)
             diag(Qi)<--rowSums(Qi,na.rm=TRUE)
-            XX[[i/samplefreq]]<-getPars(tree,xx,model,Qi,tol,omp)
+            XX[[i/samplefreq]]<-getPars(tree,xx,model,Qi,tol,omp,logL)
         }
     }
     return(XX)
