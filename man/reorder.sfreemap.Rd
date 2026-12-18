@@ -4,6 +4,11 @@
 \usage{
 \method{reorder}{sfreemap}(x, ...)
 }
+\examples{
+tree <- sfreemap(sfreemap.corals.trees[[1]], sfreemap.corals.tips)
+tree <- reorder(tree, order='pruningwise')
+head(tree$mapped.edge)
+}
 \arguments{
     \item{x}{A tree, result of a \link{sfreemap} execution;}
     \item{...}{
@@ -25,7 +30,8 @@
 %    Details
 %}
 \value{
-    A phylogenetic tree of class \code{phylo} with its edges reordered.
+    A phylogenetic tree of class \code{phylo} with its edges reordered or, when
+    \code{index.only=TRUE}, a vector with the new order of the edges.
 }
 
 %\references{
@@ -34,7 +40,7 @@
 
 \author{Diego Pasqualin \email{dpasqualin@inf.ufpr.br}}
 \seealso{
-    \code{\link{sfreemap}}, \code{\link{reorder.phylo}}
+    \code{\link{sfreemap}}, \code{\link[ape]{reorder.phylo}}
 }
 \keyword{phylogenetics}
 %\keyword{simulation}

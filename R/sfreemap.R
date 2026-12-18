@@ -18,9 +18,9 @@ sfreemap <- function(tree, tip_states, Q=NULL, type="standard", model="SYM", met
         parallel <- support_parallel_mode()
     }
 
-    # When running in parallel, choose how many cores do use.
-    # default to all cores available on the machine
-    mc.cores <- NULL
+    # When running in parallel, choose how many cores to use. CRAN doesn't allow
+    # packages to use more than two by default.
+    mc.cores <- getOption("mc.cores", 2L)
     if (hasArg(mc.cores)) {
         tmp <- list(...)$mc.cores
         # ignore things like NULL
@@ -127,10 +127,6 @@ sfreemap <- function(tree, tip_states, Q=NULL, type="standard", model="SYM", met
     # helper to decide whether to call 'call_multiple' in serial or parallel
     #   copies  which of the results to return, and how many times
     serial_or_parallel <- function(times, tree, tip_states, Q, prior, copies=1:times) {
-        # detectCores() starts a process, so only call it when it is needed
-        if (parallel && is.null(mc.cores)) {
-            mc.cores <- detectCores()
-        }
         if (parallel && mc.cores > 1) {
             mtrees <- mclapply(1:times, call_multiple, tree, tip_states, Q
                                       , prior, mc.cores=mc.cores)

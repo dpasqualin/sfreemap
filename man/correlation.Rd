@@ -21,19 +21,19 @@ plot(cor)
 }
 \description{
     Creates an object that can be used to plot a correlation matrix using
-    \link{plot.correlation}.
+    \link{plot.sfreemap_correlation}.
 }
 \details{
     Correlation matrix is useful to check if different methods implies on
     similar results. To if you run \link{sfreemap} with different parameters
     you can easily check the correlation of the outcomes by summing up objects
-    created with this function and plottig it using \link{plot.correlation}.
+    created with this function and plottig it using \link{plot.sfreemap_correlation}.
 
     This function returns an object that can handle the plus operator.
     See examples.
 }
 \value{
-    An object of class \code{correlation}
+    An object of class \code{sfreemap_correlation}
 }
 
 %\references{
@@ -42,7 +42,7 @@ plot(cor)
 
 \author{Diego Pasqualin \email{dpasqualin@inf.ufpr.br}}
 \seealso{
-    \link{sfreemap}, \link{plot.correlation}
+    \link{sfreemap}, \link{plot.sfreemap_correlation}
 }
 %\keyword{phylogenetics}
 \keyword{utilities}

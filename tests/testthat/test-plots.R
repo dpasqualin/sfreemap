@@ -43,7 +43,7 @@ test_that ('the title of plot_distribution_chart says what is in the chart', {
     }
 })
 
-test_that ('plot.correlation draws without warnings', {
+test_that ('the plot of a correlation draws without warnings', {
 
     sm <- map_corals(2)
     cor <- correlation(sm[[1]], 'colonial', 'a') +

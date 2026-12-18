@@ -61,7 +61,7 @@ sfreemap(tree, tip_states, Q=NULL, type="standard", model="SYM"
 and then simulates stochastic character histories using that model and the tip states on the tree. This
 is the same procedure that is described in Bollback (2006), except that simulation is performed using
 a fixed value of the transition matrix, Q, instead of by sampling Q from its posterior distribution (\link[phytools]{phytools}).
-			\item \code{"mcmc"}: samples n_simulation Q matrices from the
+			\item \code{"mcmc"}: samples \code{n_simulation} Q matrices from the
             posterior probability distribution of Q using MCMC, then
             performs stochastic maps conditioned on each sampled value of Q.
 		}
@@ -92,11 +92,16 @@ a fixed value of the transition matrix, Q, instead of by sampling Q from its pos
 		tol will be set to tol;
 
 		\item \code{"parallel"} (default: TRUE): when \code{tree} is of type \code{multiPhylo} we can run
-		sfreemap in parallel. The number of processes created will be the same as the cores available in your machine.
+		sfreemap in parallel. It is also used for multiple characters, \code{Q} matrices or priors. It is
+		not supported on Windows.
 
-		\item When \code{Q="mcmc"} some other parameters might be set:
+		\item \code{"mc.cores"} (default: \code{getOption("mc.cores", 2L)}): the number of processes to use
+		when running in parallel. Use \code{parallel::detectCores()} for all the cores of your machine. To
+		change the default, set the option, as in \code{options(mc.cores=8)}.
+
+		\item When \code{method="mcmc"} some other parameters might be set:
 		\itemize{
-			\item \code{"n_simulations"} (default: 100): The number of Q matrices that will be generated;
+			\item \code{"n_simulation"} (default: 10): The number of Q matrices that will be generated;
 			\item \code{"burn_in"} (default: 1000): the burn in for the MCMC;
 			\item \code{"sample_freq"} (default: 100): number of generations for each sample taken;
 		}
@@ -141,9 +146,12 @@ a fixed value of the transition matrix, Q, instead of by sampling Q from its pos
 }
 
 \references{
-Vladimir N Minin e Marc A Suchard. Fast, accurate and simulation-free
+Diego Pasqualin, Marcos Barbeitos and Fabiano Silva. SFREEMAP - A simulation-free tool for
+stochastic mapping. BMC Bioinformatics, 18:123, 2017. \doi{10.1186/s12859-017-1554-7}
+
+Vladimir N Minin and Marc A Suchard. Fast, accurate and simulation-free
 stochastic mapping. Philosophical Transactions of the Royal Society B:
-Biological Sciences, 363 (1512): 3985-3995, 2008.
+Biological Sciences, 363 (1512): 3985-3995, 2008. \doi{10.1098/rstb.2008.0176}
 }
 
 \examples{

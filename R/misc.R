@@ -169,11 +169,11 @@ freq_to_prob <- function(x) {
 
 ## based on function to rescale simmap style trees
 ## written by Liam J. Revell 2012, 2013, 2014, 2015
-rescale <- function(tree, height=NULL, parallel=FALSE) {
+rescale <- function(tree, height=NULL, parallel=FALSE, mc.cores=getOption("mc.cores", 2L)) {
     if (inherits(tree, "multiPhylo")){
         tree <- unclass(tree)
         if (parallel==TRUE && support_parallel_mode()) {
-            tree <- mclapply(tree, rescale, height, mc.cores=detectCores())
+            tree <- mclapply(tree, rescale, height, mc.cores=mc.cores)
         } else {
             tree <- lapply(tree, rescale, height)
         }

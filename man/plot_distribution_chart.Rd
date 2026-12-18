@@ -6,7 +6,7 @@ plot_distribution_chart(map, nodes=NULL, trees=NULL, states=NULL, conf_level=95
 	                        , number_of_ticks=20, type='emr')
 }
 \examples{
-sm <- sfreemap(sfreemap.corals.trees, sfreemap.corals.tips, parallel=FALSE)
+sm <- sfreemap(sfreemap.corals.trees[1:100], sfreemap.corals.tips, parallel=FALSE)
 map <- map_posterior_distribution(sm[[1]], sm, parallel=FALSE)
 p <- plot_distribution_chart(map, 160)
 print(p)

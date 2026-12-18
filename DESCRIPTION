@@ -2,17 +2,31 @@ Package: sfreemap
 Type: Package
 Title: Simulation Free Stochastic Mapping
 Version: 1.5
-Author: Diego Giovane Pasqualin, Marcos Barbeitos and Fabiano Silva
+Authors@R: c(
+    person(c("Diego", "Giovane"), "Pasqualin", role = c("aut", "cre"),
+           email = "dpasqualin@gmail.com"),
+    person("Marcos", "Barbeitos", role = "aut"),
+    person("Fabiano", "Silva", role = "aut"),
+    person(c("Liam", "J."), "Revell", role = c("ctb", "cph"),
+           comment = "Author of the code adapted from package phytools"),
+    person("Emmanuel", "Paradis", role = c("ctb", "cph"),
+           comment = "Author of the code adapted from package ape"),
+    person("Klaus", "Schliep", role = c("ctb", "cph"),
+           comment = "Author of the nucleotide models from package phangorn"))
 Depends: R (>= 4.2.0)
 Imports: graphics, grDevices, methods, stats, utils, Rcpp (>= 1.1.1-1.1), ape (>= 5.7), phytools (>= 2.3-0), ggplot2 (>= 3.4.3), parallel
 Suggests: testthat (>= 3.3.0), knitr (>= 1.50), rmarkdown (>= 2.0)
-Maintainer: Diego Giovane Pasqualin <dpasqualin@gmail.com>
-Description: SFREEMAP is an analytical approach to obtain accurate, per-branch
-    expectations of numbers of state transitions and dwelling times. It also
-    provides an intuitive way of visualizing the results by integrating over
-    the posterior and summarizing the parameters onto a target reference
-    topology (such as a consensus or MAP tree) provided by the user.
+Description: An analytical approach to stochastic character mapping on
+    phylogenetic trees. It obtains accurate, per-branch expectations of numbers
+    of state transitions and dwelling times without simulations, as described in
+    Pasqualin, Barbeitos and Silva (2017) <doi:10.1186/s12859-017-1554-7>, using
+    the algorithm of Minin and Suchard (2008) <doi:10.1098/rstb.2008.0176>. It
+    also provides an intuitive way of visualizing the results by integrating over
+    the posterior and summarizing the parameters onto a target reference topology
+    provided by the user, such as a consensus or maximum a posteriori tree.
 License: GPL (>= 2)
+URL: https://github.com/dpasqualin/sfreemap
+BugReports: https://github.com/dpasqualin/sfreemap/issues
 LazyData: true
 LinkingTo: Rcpp (>= 1.1.1-1.1), RcppArmadillo (>= 0.9)
 VignetteBuilder: knitr

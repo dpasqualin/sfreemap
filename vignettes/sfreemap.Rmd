@@ -81,9 +81,10 @@ plot.phylo(sfreemap.corals.trees[[1]], cex=0.7)
 The command *sfreemap* runs by default with *method='empirical'* and *type='standard'*, so
 we don't have supply it now. Please check the package documentation for more details.
 
-*This function will run in parallel with a number of processes equal to the number of cores
-in your machine. If you want to disable parallel processing you can pass parallel=FALSE as a third parameter.
-Many other function of sfreemap presents this parameter.*
+*This function will run in parallel with 2 processes. Use the parameter mc.cores to pick another number, or
+options(mc.cores=parallel::detectCores()) to always use all the cores in your machine. If you want to disable
+parallel processing you can pass parallel=FALSE. The functions map_posterior_distribution and rescale
+have the same parameters.*
 
 ```{r}
 data <- sfreemap(sfreemap.corals.trees, sfreemap.corals.tips, parallel=FALSE)

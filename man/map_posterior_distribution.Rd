@@ -3,10 +3,11 @@
 \title{Analyses a set of trees regarding to a specific tree and output an object that can be used by many other functions of this package}
 \usage{
 map_posterior_distribution(base_tree, trees, scale.branches=TRUE
-                                    , scale.trees=FALSE, parallel=TRUE)
+                                    , scale.trees=FALSE, parallel=TRUE
+                                    , mc.cores=getOption("mc.cores", 2L))
 }
 \examples{
-    sm <- sfreemap(sfreemap.corals.trees, sfreemap.corals.tips, parallel=FALSE)
+    sm <- sfreemap(sfreemap.corals.trees[1:100], sfreemap.corals.tips, parallel=FALSE)
     map <- map_posterior_distribution(sm[[1]], sm, parallel=FALSE)
     p <- plot_distribution_chart(map, 160)
     print(p)
@@ -18,7 +19,9 @@ map_posterior_distribution(base_tree, trees, scale.branches=TRUE
     branch length, resulting in a proportion of the time instead of an absolute
     value (the expected number of transitions is not scaled).}
     \item{scale.trees}{A value representing the maximum height to scale the tree, or FALSE if the trees should not be scaled.}
-    \item{parallel}{Whether the function should run in parallel (defaults to TRUE)}
+    \item{parallel}{Whether the function should run in parallel (defaults to TRUE);}
+    \item{mc.cores}{The number of processes to use when running in parallel. Defaults to the option
+    \code{mc.cores} or, when it is not set, to 2.}
 }
 \description{
     This function will compared the \code{trees} against the \code{base_tree} and return an object that can be used with

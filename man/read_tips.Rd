@@ -4,6 +4,10 @@
 \usage{
 read_tips(file, character=1, sep="\t")
 }
+\examples{
+file <- system.file('extdata', 'tips.data', package='sfreemap')
+read_tips(file)
+}
 \arguments{
     \item{file}{The path to the file containing the data.}
     \item{character}{If the file contains more than one character, you can specify which one to read by the column index.}
@@ -23,7 +27,7 @@ read_tips(file, character=1, sep="\t")
     If you decide to use spaces to separate taxa names from characters make sure the taxa names doesn't have spaces. For instance: "A_grahamae_Agra_Cur" is correct, "A grahamae Agra Cur" is wrong.
 }
 \value{
-    {A matrix with the taxa label as the row names and a number of columns equal to the number of possible states of the character. The values of the matrix can be one, when the taxon can be at the state, and 0 otherwize.}
+    A matrix with the taxa label as the row names and a number of columns equal to the number of possible states of the character. The values of the matrix can be one, when the taxon can be at the state, and 0 otherwize.
 }
 
 %\references{

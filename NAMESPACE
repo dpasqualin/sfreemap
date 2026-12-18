@@ -9,7 +9,6 @@ export(sfreemap
        , plot_distribution_tree
        , pruning
        , correlation
-       , plot.correlation
        , reorder.sfreemap
        , rescale
        , describe.sfreemap
@@ -17,9 +16,9 @@ export(sfreemap
 
 S3method(reorder, sfreemap)
 S3method(summary, sfreemap)
-S3method(plot, correlation)
-S3method(print, correlation)
-S3method('+', correlation)
+S3method(plot, sfreemap_correlation)
+S3method(print, sfreemap_correlation)
+S3method('+', sfreemap_correlation)
 
 
 importFrom(stats, as.formula, cor, dgamma, nlminb, optim, optimize
@@ -40,7 +39,7 @@ importFrom(ape, ace, di2multi, is.rooted, is.ultrametric
 
 importFrom(phytools, to.matrix, countSimmap, pbtree, sim.history
                    , make.simmap, describe.simmap, plotSimmap, nodeHeights)
-importFrom(parallel, mclapply, detectCores, makeCluster, parApply, stopCluster)
+importFrom(parallel, mclapply, makeCluster, parApply, stopCluster)
 
 importFrom(ggplot2, ggplot, scale_alpha_ordinal, scale_fill_discrete, aes
                   , geom_bar, ggtitle, theme, element_text, xlab, ylab

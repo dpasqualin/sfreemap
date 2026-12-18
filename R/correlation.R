@@ -1,4 +1,5 @@
-# This is a class to plot correlation between mapping executions.
+# This is a class to plot correlation between mapping executions. It is not called just
+# "correlation" because package nlme already has a class with this name.
 # Works for sfreemap, simmap and any other method that returns a phylo type tree
 # with mapped.edge matrix
 # Based on the plot found in http://www.inside-r.org/r-doc/graphics/pairs
@@ -30,13 +31,13 @@ correlation <- function(map, state, name) {
         , is_tip = is_tip
     )
 
-    class(obj) <- append('correlation', class(obj))
+    class(obj) <- append('sfreemap_correlation', class(obj))
 
     return(obj)
 }
 
 # Allow to sum up two correlation objects
-"+.correlation" <- function(c1, c2) {
+"+.sfreemap_correlation" <- function(c1, c2) {
     obj <- c1
 
     obj$data <- cbind(obj$data, c2$data)
@@ -47,12 +48,12 @@ correlation <- function(map, state, name) {
 }
 
 # print correlation object as a list
-print.correlation <- function(x, ...) {
+print.sfreemap_correlation <- function(x, ...) {
     NextMethod()
 }
 
 # Plots the correlation matrix
-plot.correlation <- function(x, y=NULL, ...) {
+plot.sfreemap_correlation <- function(x, y=NULL, ...) {
 
     # panel.smooth function is built in.
     # panel.cor puts correlation in upper panels, size proportional to correlation
