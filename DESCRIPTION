@@ -1,7 +1,7 @@
 Package: sfreemap
 Type: Package
 Title: Simulation Free Stochastic Mapping
-Version: 1.4
+Version: 1.5
 Author: Diego Giovane Pasqualin, Marcos Barbeitos and Fabiano Silva
 Depends: R (>= 4.2.0)
 Imports: graphics, grDevices, methods, stats, utils, Rcpp (>= 1.1.1-1.1), ape (>= 5.7), phytools (>= 2.3-0), ggplot2 (>= 3.4.3), parallel
